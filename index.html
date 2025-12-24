@@ -1,0 +1,3121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrçaPro | Gestão Inteligente de Projetos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a2b47;
+            --secondary: #f0f4f8;
+            --accent: #0056b3;
+            --accent-light: #e7f1ff;
+            --text: #333;
+            --text-light: #6c757d;
+            --border: #dee2e6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            --shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            --shadow-lg: 0 1rem 3rem rgba(0,0,0,0.175);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            background-color: var(--secondary); 
+            color: var(--text); 
+            line-height: 1.6;
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 15px;
+            width: 100%;
+        }
+
+        header { 
+            background: linear-gradient(135deg, var(--primary), #2c3e50); 
+            color: white; 
+            padding: 1rem 0; 
+            box-shadow: var(--shadow); 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+        }
+        .header-content { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-wrap: wrap;
+        }
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            font-size: clamp(1.2rem, 4vw, 1.8rem); 
+            font-weight: 700; 
+        }
+        .logo i { 
+            margin-right: 10px; 
+            font-size: clamp(1.5rem, 5vw, 2rem); 
+        }
+        
+        .logo span {
+            display: inline-block;
+        }
+
+        main { 
+            padding: clamp(1.5rem, 4vw, 3rem) 0; 
+        }
+        h1 { 
+            font-size: clamp(1.8rem, 5vw, 2.5rem); 
+            font-weight: 700; 
+            color: var(--primary); 
+            margin-bottom: clamp(1rem, 3vw, 1.5rem); 
+            text-align: center;
+        }
+        .card { 
+            background: white; 
+            border-radius: 12px; 
+            box-shadow: var(--shadow); 
+            padding: clamp(1rem, 3vw, 2rem); 
+            margin-bottom: clamp(1rem, 3vw, 2rem); 
+            border: 1px solid var(--border); 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+        }
+        .card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: var(--shadow-lg); 
+        }
+
+        .category-title { 
+            font-size: clamp(1rem, 3vw, 1.2rem); 
+            font-weight: bold; 
+            color: var(--primary); 
+            margin-top: clamp(1rem, 3vw, 1.5rem); 
+            margin-bottom: clamp(0.8rem, 2vw, 1rem); 
+            border-bottom: 2px solid var(--secondary); 
+            padding-bottom: 0.5rem; 
+        }
+        .service-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); 
+            gap: clamp(0.8rem, 2vw, 1rem); 
+            margin-bottom: clamp(1rem, 3vw, 1.5rem); 
+        }
+        .service-card { 
+            border: 2px solid var(--border); 
+            border-radius: 10px; 
+            padding: clamp(1rem, 2.5vw, 1.5rem) clamp(0.5rem, 1.5vw, 1rem); 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            background: white; 
+            position: relative; 
+            overflow: hidden; 
+        }
+        .service-card:hover { 
+            border-color: var(--accent); 
+            box-shadow: var(--shadow-sm); 
+            transform: translateY(-5px); 
+        }
+        .service-card.selected { 
+            background: var(--accent); 
+            color: white; 
+            border-color: var(--accent); 
+        }
+        .service-card i { 
+            font-size: clamp(1.8rem, 5vw, 2.2rem); 
+            margin-bottom: 0.5rem; 
+            color: var(--accent); 
+            transition: transform 0.5s ease; 
+        }
+        .service-card.selected i { 
+            color: white; 
+        }
+        .service-card h3 { 
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem); 
+            font-weight: 600; 
+        }
+        
+        /* Animação 3D para ícones */
+        .service-card:hover i {
+            transform-style: preserve-3d;
+            animation: iconFloat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes iconFloat {
+            0% { transform: translateY(0px) rotateY(0deg); }
+            50% { transform: translateY(-10px) rotateY(180deg); }
+            100% { transform: translateY(0px) rotateY(360deg); }
+        }
+        
+        /* Animação de pulso para serviços selecionados */
+        .service-card.selected::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+
+        .form-group { 
+            margin-bottom: clamp(1rem, 3vw, 1.5rem); 
+        }
+        label { 
+            display: block; 
+            margin-bottom: 0.5rem; 
+            font-weight: 600; 
+            color: var(--text); 
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        input, select, textarea { 
+            width: 100%; 
+            padding: clamp(0.6rem, 2vw, 0.8rem) clamp(0.8rem, 2.5vw, 1rem); 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-size: clamp(0.9rem, 2.5vw, 1rem); 
+            transition: border-color 0.3s; 
+        }
+        textarea { 
+            resize: vertical; 
+            min-height: 100px; 
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: var(--accent); 
+            box-shadow: 0 0 0 3px var(--accent-light); 
+        }
+        .form-row { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: clamp(1rem, 3vw, 1.5rem); 
+        }
+        
+        /* Estilo para perguntas específicas do serviço */
+        .service-question { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: clamp(1rem, 3vw, 1.5rem); 
+            padding: clamp(0.8rem, 2vw, 1rem); 
+            background-color: var(--secondary); 
+            border-radius: 8px; 
+            flex-wrap: wrap;
+        }
+        .service-question label { 
+            flex: 1; 
+            margin-bottom: 0; 
+            margin-right: 1rem; 
+            min-width: 200px;
+        }
+        .service-question input, 
+        .service-question select { 
+            flex: 1; 
+            max-width: 300px; 
+            min-width: 150px;
+        }
+        .service-question input[type="checkbox"] { 
+            flex: none; 
+            width: auto; 
+            margin-right: 0.5rem; 
+            max-width: 20px;
+        }
+        .service-question .checkbox-container { 
+            display: flex; 
+            align-items: center; 
+        }
+        
+        /* Estilo para checkbox de demolição em destaque */
+        .demolition-question {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: clamp(1rem, 3vw, 1.2rem);
+            border-radius: 8px;
+            margin-bottom: clamp(1rem, 3vw, 1.5rem);
+            display: flex;
+            align-items: center;
+        }
+        
+        .demolition-question input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 1rem;
+            cursor: pointer;
+        }
+        
+        .demolition-question label {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 0;
+            cursor: pointer;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+        }
+        
+        .btn { 
+            padding: clamp(0.6rem, 2vw, 0.8rem) clamp(1rem, 3vw, 1.5rem); 
+            border: none; 
+            border-radius: 8px; 
+            font-size: clamp(0.9rem, 2.5vw, 1rem); 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center;
+            gap: 0.5rem; 
+            position: relative; 
+            text-align: center;
+        }
+        .btn-primary { 
+            background: var(--accent); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            background: #004494; 
+            transform: translateY(-2px); 
+        }
+        .btn-success { 
+            background: var(--success); 
+            color: white; 
+        }
+        .btn-success:hover { 
+            background: #218838; 
+        }
+        .btn-secondary { 
+            background: var(--text-light); 
+            color: white; 
+        }
+        .btn-secondary:hover { 
+            background: #5a6268; 
+        }
+        .btn-block { 
+            width: 100%; 
+        }
+        .btn:disabled { 
+            background: #ccc; 
+            cursor: not-allowed; 
+            transform: none; 
+        }
+        .spinner { 
+            display: none; 
+            width: 16px; 
+            height: 16px; 
+            border: 2px solid #f3f3f3; 
+            border-top: 2px solid white; 
+            border-radius: 50%; 
+            animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        .btn.loading .spinner { 
+            display: inline-block; 
+        }
+        .btn.loading .btn-text { 
+            display: none; 
+        }
+
+        .result-section { 
+            display: none; 
+            animation: fadeIn 0.5s ease-in-out; 
+        }
+        .result-section.show { 
+            display: block; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: clamp(1rem, 3vw, 1.5rem); 
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            overflow-x: auto;
+            display: block;
+        }
+        .table thead, .table tbody, .table tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+        .table th, .table td { 
+            padding: clamp(0.5rem, 1.5vw, 0.8rem) clamp(0.5rem, 1.5vw, 1rem); 
+            text-align: left; 
+            border-bottom: 1px solid var(--border); 
+            word-wrap: break-word;
+        }
+        .table th { 
+            background: var(--secondary); 
+            font-weight: 600; 
+            color: var(--primary); 
+            text-transform: uppercase; 
+            font-size: clamp(0.75rem, 2vw, 0.85rem); 
+        }
+        .table tbody tr:hover { 
+            background-color: #f8f9fa; 
+        }
+
+        .summary-cards { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: clamp(1rem, 3vw, 1.5rem); 
+            margin-top: clamp(1.5rem, 4vw, 2rem); 
+        }
+        .summary-card { 
+            background: var(--secondary); 
+            padding: clamp(1rem, 3vw, 1.5rem); 
+            border-radius: 10px; 
+            text-align: center; 
+            border-left: 5px solid var(--accent); 
+            transition: transform 0.3s ease; 
+        }
+        .summary-card:hover { 
+            transform: translateY(-5px); 
+        }
+        .summary-card i { 
+            font-size: clamp(2rem, 5vw, 2.5rem); 
+            color: var(--accent); 
+            margin-bottom: 1rem; 
+        }
+        .summary-card h3 { 
+            font-size: clamp(0.9rem, 2.5vw, 1rem); 
+            margin-bottom: 0.5rem; 
+        }
+        .summary-card p { 
+            font-size: clamp(1.5rem, 4vw, 1.8rem); 
+            font-weight: 700; 
+            color: var(--primary); 
+        }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+            animation: fadeIn 0.3s; 
+        }
+        .modal-content { 
+            background-color: #fefefe; 
+            margin: 5% auto; 
+            padding: clamp(1rem, 3vw, 2rem); 
+            border: 1px solid #888; 
+            width: 95%; 
+            max-width: 900px; 
+            border-radius: 12px; 
+            max-height: 90vh; 
+            overflow-y: auto; 
+            box-shadow: var(--shadow-lg); 
+        }
+        .close { 
+            color: #aaa; 
+            float: right; 
+            font-size: 28px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        .close:hover { 
+            color: black; 
+        }
+
+        .contract-body { 
+            font-family: 'Times New Roman', serif; 
+            line-height: 1.8; 
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem); 
+        }
+        .contract-body h2 { 
+            text-align: center; 
+            margin-bottom: 2rem; 
+        }
+        .contract-body h3 { 
+            margin-top: 1.5rem; 
+            margin-bottom: 0.5rem; 
+        }
+        .contract-body p { 
+            margin-bottom: 1rem; 
+            text-indent: 2em; 
+        }
+        .contract-body strong { 
+            text-transform: uppercase; 
+        }
+        .contract-body ol, .contract-body ul { 
+            margin-left: 2em; 
+            margin-bottom: 1rem; 
+        }
+        .signature-field { 
+            margin-top: 3rem; 
+            display: flex; 
+            justify-content: space-between; 
+            flex-wrap: wrap;
+        }
+        .signature-box { 
+            width: 45%; 
+            min-width: 200px;
+            border-top: 1px solid black; 
+            padding-top: 0.5rem; 
+            text-align: center; 
+            margin-bottom: 1rem;
+        }
+
+        .notification { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            padding: 1rem 1.5rem; 
+            border-radius: 8px; 
+            color: white; 
+            font-weight: 600; 
+            box-shadow: var(--shadow); 
+            z-index: 3000; 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            transform: translateX(150%); 
+            transition: transform 0.4s ease; 
+            max-width: calc(100vw - 40px);
+        }
+        .notification.show { 
+            transform: translateX(0); 
+        }
+        .notification.success { 
+            background: var(--success); 
+        }
+        .notification.error { 
+            background: var(--danger); 
+        }
+        .notification.warning { 
+            background: var(--warning); 
+            color: var(--text); 
+        }
+
+        .progress-container { 
+            margin-bottom: clamp(1.5rem, 4vw, 2rem); 
+        }
+        .progress-bar { 
+            height: 8px; 
+            background-color: var(--border); 
+            border-radius: 4px; 
+            overflow: hidden; 
+        }
+        .progress { 
+            height: 100%; 
+            background-color: var(--accent); 
+            transition: width 0.3s ease; 
+        }
+        .progress-steps { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 0.5rem; 
+            flex-wrap: wrap;
+        }
+        .progress-step { 
+            font-size: clamp(0.7rem, 2vw, 0.8rem); 
+            color: var(--text-light); 
+            text-align: center;
+            flex: 1;
+            min-width: 60px;
+        }
+        .progress-step.active { 
+            color: var(--accent); 
+            font-weight: 600; 
+        }
+
+        .camera-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 500px; 
+            margin: 0 auto; 
+        }
+        #camera-view { 
+            width: 100%; 
+            border-radius: 8px; 
+            background-color: #000; 
+        }
+        .camera-controls { 
+            display: flex; 
+            justify-content: center; 
+            gap: 1rem; 
+            margin-top: 1rem; 
+            flex-wrap: wrap;
+        }
+        .measurement-result { 
+            margin-top: 1rem; 
+            padding: 1rem; 
+            background-color: var(--accent-light); 
+            border-radius: 8px; 
+            display: none; 
+        }
+
+        .custom-material-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            margin-bottom: 1rem; 
+            padding: 0.8rem; 
+            background-color: var(--secondary); 
+            border-radius: 8px; 
+            flex-wrap: wrap;
+        }
+        .custom-material-item input { 
+            flex: 1; 
+            min-width: 120px;
+        }
+        .custom-material-item button { 
+            padding: 0.5rem; 
+        }
+
+        /* Layout de medição lado a lado */
+        .measurement-container {
+            display: flex;
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-bottom: clamp(1.5rem, 4vw, 2rem);
+            flex-direction: column;
+        }
+        
+        @media (min-width: 768px) {
+            .measurement-container {
+                flex-direction: row;
+            }
+        }
+        
+        .measurement-method {
+            flex: 1;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .measurement-method:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .measurement-method.selected {
+            border-color: var(--accent);
+            background-color: var(--accent-light);
+        }
+        
+        .measurement-method h4 {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
+        .measurement-method p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        
+        .tab-container { 
+            margin-top: clamp(1.5rem, 4vw, 2rem); 
+        }
+        .tab-buttons { 
+            display: flex; 
+            border-bottom: 1px solid var(--border); 
+            overflow-x: auto;
+        }
+        .tab-button { 
+            padding: clamp(0.6rem, 2vw, 0.8rem) clamp(1rem, 3vw, 1.5rem); 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600; 
+            color: var(--text-light); 
+            transition: all 0.3s; 
+            white-space: nowrap;
+        }
+        .tab-button.active { 
+            color: var(--accent); 
+            border-bottom: 3px solid var(--accent); 
+        }
+        .tab-content { 
+            display: none; 
+            padding: clamp(1rem, 3vw, 1.5rem) 0; 
+        }
+        .tab-content.active { 
+            display: block; 
+            animation: fadeIn 0.3s; 
+        }
+
+        .material-comparison { 
+            display: flex; 
+            gap: 1rem; 
+            margin-top: 1rem; 
+            flex-wrap: wrap;
+        }
+        .material-option { 
+            flex: 1; 
+            min-width: 200px;
+            padding: 1rem; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+        }
+        .material-option:hover { 
+            border-color: var(--accent); 
+        }
+        .material-option.selected { 
+            border-color: var(--accent); 
+            background-color: var(--accent-light); 
+        }
+
+        .history-item { 
+            padding: 1rem; 
+            border-bottom: 1px solid var(--border); 
+            cursor: pointer; 
+            transition: background-color 0.3s; 
+        }
+        .history-item:hover { 
+            background-color: var(--secondary); 
+        }
+        .history-item-date { 
+            font-size: 0.8rem; 
+            color: var(--text-light); 
+        }
+        .history-item-title { 
+            font-weight: 600; 
+            margin: 0.2rem 0; 
+        }
+        .history-item-value { 
+            color: var(--accent); 
+            font-weight: 700; 
+        }
+
+        .roi-calculator { 
+            background-color: var(--secondary); 
+            padding: clamp(1rem, 3vw, 1.5rem); 
+            border-radius: 8px; 
+            margin-top: clamp(1.5rem, 4vw, 2rem); 
+        }
+        .roi-result { 
+            margin-top: 1rem; 
+            padding: 1rem; 
+            background-color: white; 
+            border-radius: 8px; 
+            display: none; 
+        }
+
+        .material-details { 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            margin-bottom: 1rem; 
+            padding: 1rem; 
+            background-color: var(--secondary); 
+            border-radius: 8px; 
+            flex-wrap: wrap;
+        }
+        .material-details input { 
+            flex: 1; 
+            min-width: 120px;
+        }
+        .material-details select { 
+            max-width: 200px; 
+            min-width: 150px;
+        }
+        .material-details button { 
+            padding: 0.5rem; 
+        }
+
+        .contract-form { 
+            margin-bottom: clamp(1.5rem, 4vw, 2rem); 
+        }
+        .contract-form .form-row { 
+            margin-bottom: clamp(1rem, 3vw, 1.5rem); 
+        }
+        
+        /* Novos estilos para medição e cálculo */
+        .calculation-options {
+            display: flex;
+            gap: clamp(0.8rem, 2vw, 1rem);
+            margin-bottom: clamp(1rem, 3vw, 1.5rem);
+            flex-direction: column;
+        }
+        
+        @media (min-width: 768px) {
+            .calculation-options {
+                flex-direction: row;
+            }
+        }
+        
+        .calculation-option {
+            flex: 1;
+            padding: clamp(0.8rem, 2vw, 1rem);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calculation-option:hover {
+            border-color: var(--accent);
+        }
+        
+        .calculation-option.selected {
+            border-color: var(--accent);
+            background-color: var(--accent-light);
+        }
+        
+        .calculation-option i {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .calculation-option h4 {
+            margin-bottom: 0.5rem;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .calculation-option p {
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            color: var(--text-light);
+        }
+        
+        .labor-details {
+            background-color: var(--secondary);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border-radius: 8px;
+            margin-top: clamp(1.5rem, 4vw, 2rem);
+            overflow-x: auto;
+        }
+        
+        .labor-details h4 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .labor-details table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+        
+        .labor-details th, .labor-details td {
+            padding: clamp(0.5rem, 1.5vw, 0.8rem);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .labor-details th {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .labor-details tr:hover {
+            background-color: rgba(0, 86, 179, 0.1);
+        }
+        
+        /* Tabela comparativa de custos */
+        .cost-comparison {
+            background-color: var(--secondary);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border-radius: 8px;
+            margin-top: clamp(1rem, 3vw, 1.5rem);
+            overflow-x: auto;
+        }
+        
+        .cost-comparison h4 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .cost-comparison table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+        
+        .cost-comparison th, .cost-comparison td {
+            padding: clamp(0.5rem, 1.5vw, 0.8rem);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .cost-comparison th {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .cost-comparison .cheaper {
+            background-color: rgba(40, 167, 69, 0.1);
+            font-weight: bold;
+        }
+        
+        .cost-comparison .more-expensive {
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+        
+        .risk-analysis {
+            background-color: var(--secondary);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border-radius: 8px;
+            margin-top: clamp(1rem, 3vw, 1.5rem);
+        }
+        
+        .risk-analysis h4 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .risk-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: clamp(1rem, 3vw, 1.5rem);
+        }
+        
+        .risk-card {
+            background: white;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .risk-card.daily {
+            border-left-color: var(--success);
+        }
+        
+        .risk-card.fixed {
+            border-left-color: var(--warning);
+        }
+        
+        .risk-card h5 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .risk-card ul {
+            margin-left: 1.2rem;
+            margin-top: 0.5rem;
+        }
+        
+        .risk-card li {
+            margin-bottom: 0.3rem;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+        
+        .risk-card .risk-level {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .risk-card .low-risk {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+        }
+        
+        .risk-card .medium-risk {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+        }
+        
+        .risk-card .high-risk {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container">
+        <div class="header-content">
+            <div class="logo"><i class="fas fa-hard-hat"></i><span>OrçaPro</span></div>
+            <nav><span>Gestão Inteligente de Projetos</span></nav>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <h1><i class="fas fa-drafting-compass"></i> Orçamento e Gestão de Projetos</h1>
+        
+        <!-- Barra de Progresso -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar" style="width: 20%"></div>
+            </div>
+            <div class="progress-steps">
+                <div class="progress-step active" id="step1">1. Serviço</div>
+                <div class="progress-step" id="step2">2. Detalhes</div>
+                <div class="progress-step" id="step3">3. Medidas</div>
+                <div class="progress-step" id="step4">4. Materiais</div>
+                <div class="progress-step" id="step5">5. Orçamento</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>1. Selecione o Tipo de Projeto ou Serviço</h2>
+            
+            <div class="category-title">Construção e Reforma</div>
+            <div class="service-grid">
+                <div class="service-card" data-service="casa-completa"><i class="fas fa-home"></i><h3>Casa Completa</h3></div>
+                <div class="service-card" data-service="reforma-completa"><i class="fas fa-sync-alt"></i><h3>Reforma Completa</h3></div>
+                <div class="service-card" data-service="sobrado"><i class="fas fa-building"></i><h3>Sobrado</h3></div>
+            </div>
+
+            <div class="category-title">Estrutura</div>
+            <div class="service-grid">
+                <div class="service-card" data-service="laje"><i class="fas fa-th-large"></i><h3>Laje</h3></div>
+                <div class="service-card" data-service="fundacao"><i class="fas fa-mountain"></i><h3>Fundação</h3></div>
+                <div class="service-card" data-service="estrutura-telhado"><i class="fas fa-home"></i><h3>Estrutura Telhado</h3></div>
+            </div>
+
+            <div class="category-title">Vedação</div>
+            <div class="service-grid">
+                <div class="service-card" data-service="alvenaria"><i class="fas fa-th"></i><h3>Alvenaria</h3></div>
+                <div class="service-card" data-service="reboco"><i class="fas fa-brush"></i><h3>Reboco</h3></div>
+                <div class="service-card" data-service="contrapiso"><i class="fas fa-layer-group"></i><h3>Contrapiso</h3></div>
+            </div>
+
+            <div class="category-title">Acabamento</div>
+            <div class="service-grid">
+                <div class="service-card" data-service="pintura"><i class="fas fa-paint-roller"></i><h3>Pintura</h3></div>
+                <div class="service-card" data-service="piso-ceramico"><i class="fas fa-square"></i><h3>Piso Cerâmico</h3></div>
+                <div class="service-card" data-service="azulejamento"><i class="fas fa-th"></i><h3>Azulejamento</h3></div>
+                <div class="service-card" data-service="forro-gesso"><i class="fas fa-th"></i><h3>Forro de Gesso</h3></div>
+            </div>
+
+            <div class="category-title">Instalações</div>
+            <div class="service-grid">
+                <div class="service-card" data-service="instalacao-eletrica"><i class="fas fa-plug"></i><h3>Instalação Elétrica</h3></div>
+                <div class="service-card" data-service="instalacao-hidraulica"><i class="fas fa-faucet"></i><h3>Instalação Hidráulica</h3></div>
+                <div class="service-card" data-service="impermeabilizacao"><i class="fas fa-tint"></i><h3>Impermeabilização</h3></div>
+            </div>
+        </div>
+
+        <div class="card" id="projectScopeCard" style="display:none;">
+            <h2>2. Detalhes do Projeto</h2>
+            <div id="dynamicQuestions"></div>
+            <div class="form-row">
+                <div class="form-group"><label for="quartos">Quantidade de Quartos</label><input type="number" id="quartos" value="0" min="0"></div>
+                <div class="form-group"><label for="banheiros">Quantidade de Banheiros</label><input type="number" id="banheiros" value="0" min="0"></div>
+                <div class="form-group"><label for="cozinhas">Quantidade de Cozinhas</label><input type="number" id="cozinhas" value="0" min="0"></div>
+                <div class="form-group"><label for="salas">Quantidade de Salas</label><input type="number" id="salas" value="0" min="0"></div>
+                <div class="form-group"><label for="areas-servico">Áreas de Serviço</label><input type="number" id="areas-servico" value="0" min="0"></div>
+            </div>
+            
+            <div class="demolition-question">
+                <input type="checkbox" id="demolicao">
+                <label for="demolicao">Haverá demolição de paredes ou revestimentos?</label>
+            </div>
+            
+            <div class="form-group">
+                <label for="observacoes">Observações Adicionais</label>
+                <textarea id="observacoes" placeholder="Descreva detalhes importantes sobre o projeto..."></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <button class="btn btn-secondary" onclick="goBackToService()">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary btn-block" onclick="goToDimensions()">
+                        <i class="fas fa-arrow-right"></i> <span class="btn-text">Avançar para Medidas</span>
+                        <div class="spinner"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="dimensionsCard" style="display:none;">
+            <h2>3. Informe as Medidas Principais</h2>
+            
+            <div class="measurement-container">
+                <div class="measurement-method selected" onclick="selectMeasurementMethod('manual')">
+                    <h4>Medidas Manuais</h4>
+                    <p>Insira as dimensões manualmente</p>
+                    <div class="form-row">
+                        <div class="form-group"><label for="areaTotal">Área Total (m²)</label><input type="number" id="areaTotal" placeholder="Ex: 120" step="0.01" min="0"></div>
+                        <div class="form-group"><label for="comprimento">Comprimento (m)</label><input type="number" id="comprimento" placeholder="Ex: 10" step="0.01" min="0"></div>
+                        <div class="form-group"><label for="largura">Largura (m)</label><input type="number" id="largura" placeholder="Ex: 12" step="0.01" min="0"></div>
+                        <div class="form-group"><label for="alturaPeDireito">Altura Pé-Direito (m)</label><input type="number" id="alturaPeDireito" placeholder="Ex: 2.8" step="0.01" min="0"></div>
+                    </div>
+                </div>
+                
+                <div class="measurement-method" onclick="selectMeasurementMethod('camera')">
+                    <h4>Medição por Câmera</h4>
+                    <p>Use a câmera para medir o ambiente</p>
+                    <div class="camera-container">
+                        <video id="camera-view" autoplay></video>
+                        <div class="camera-controls">
+                            <button class="btn btn-primary" id="capture-btn"><i class="fas fa-camera"></i> Capturar</button>
+                            <button class="btn btn-secondary" id="switch-camera-btn"><i class="fas fa-sync-alt"></i> Inverter</button>
+                        </div>
+                        <canvas id="capture-canvas" style="display:none;"></canvas>
+                        <div class="measurement-result" id="measurement-result">
+                            <h4>Medidas Estimadas:</h4>
+                            <p>Comprimento: <span id="estimated-length">0</span> m</p>
+                            <p>Largura: <span id="estimated-width">0</span> m</p>
+                            <p>Área: <span id="estimated-area">0</span> m²</p>
+                            <button class="btn btn-primary" id="use-measurements-btn">Usar estas Medidas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group"><label for="regiao">Região para Preços</label><select id="regiao"><option value="sudeste">Sudeste</option><option value="sul">Sul</option><option value="nordeste">Nordeste</option><option value="centro-oeste">Centro-Oeste</option><option value="norte">Norte</option></select></div>
+                <div class="form-group"><label for="qualidade">Qualidade dos Materiais</label><select id="qualidade"><option value="padrao">Padrão</option><option value="premium">Premium</option><option value="economico">Econômico</option></select></div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <button class="btn btn-secondary" onclick="goBackToDetails()">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary btn-block" onclick="proceedToMaterials()">
+                        <i class="fas fa-arrow-right"></i> <span class="btn-text">Avançar para Materiais</span>
+                        <div class="spinner"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="materialsCard" style="display:none;">
+            <h2>4. Lista de Materiais</h2>
+            <p>Com base no seu projeto, selecionamos os materiais necessários. Você pode adicionar itens personalizados ou alterar as quantidades.</p>
+            
+            <div class="form-group">
+                <label for="material-search">Buscar Material</label>
+                <input type="text" id="material-search" placeholder="Digite o nome do material...">
+            </div>
+            
+            <div id="materials-list"></div>
+            
+            <div class="form-group">
+                <h3>Adicionar Material Personalizado</h3>
+                <div class="custom-material-item">
+                    <input type="text" id="custom-material-name" placeholder="Nome do material">
+                    <input type="text" id="custom-material-spec" placeholder="Especificação">
+                    <input type="number" id="custom-material-quantity" placeholder="Quantidade" min="0" step="0.01">
+                    <input type="text" id="custom-material-unit" placeholder="Unidade">
+                    <input type="number" id="custom-material-price" placeholder="Preço unitário" min="0" step="0.01">
+                    <button class="btn btn-primary" onclick="addCustomMaterial()"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <button class="btn btn-secondary" onclick="goBackToDimensions()">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary btn-block" onclick="calculateBudget()">
+                        <i class="fas fa-calculator"></i> <span class="btn-text">Gerar Orçamento</span>
+                        <div class="spinner"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="card">
+                <div class="result-header">
+                    <h3>Resumo do Orçamento</h3>
+                    <h2 class="result-total">R$ <span id="totalOrcamento">0,00</span></h2>
+                </div>
+                <div class="summary-cards">
+                    <div class="summary-card"><i class="fas fa-cubes"></i><h3>Custo Materiais</h3><p>R$ <span id="totalMateriais">0,00</span></p></div>
+                    <div class="summary-card"><i class="fas fa-users"></i><h3>Mão de Obra</h3><p>R$ <span id="totalMaoDeObra">0,00</span></p></div>
+                    <div class="summary-card"><i class="fas fa-clock"></i><h3>Tempo Estimado</h3><p><span id="tempoEstimado">0</span> dias</p></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list-alt"></i> Relação de Materiais e Custos</h3>
+                <table class="table" id="materialsTable">
+                    <thead><tr><th>Material</th><th>Especificação</th><th>Quantidade</th><th>Preço Unit.</th><th>Preço Total</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-calculator"></i> Análise Comparativa de Custos</h3>
+                
+                <div class="calculation-options">
+                    <div class="calculation-option selected" onclick="selectCalculationMethod('daily')">
+                        <i class="fas fa-calendar-day"></i>
+                        <h4>Cálculo por Dia</h4>
+                        <p>Baseado em diárias de trabalho</p>
+                    </div>
+                    <div class="calculation-option" onclick="selectCalculationMethod('fixed')">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h4>Valor Fechado</h4>
+                        <p>Baseado em valor fixo para a obra</p>
+                    </div>
+                </div>
+                
+                <div class="cost-comparison" id="cost-comparison">
+                    <h4>Comparação de Custos</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Método</th>
+                                <th>Custo Mão de Obra</th>
+                                <th>Custo Total</th>
+                                <th>Economia</th>
+                                <th>Recomendação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body">
+                            <!-- Será preenchido dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="risk-analysis">
+                    <h4>Análise de Riscos</h4>
+                    <div class="risk-cards">
+                        <div class="risk-card daily">
+                            <h5><i class="fas fa-calendar-day"></i> Cálculo por Dia</h5>
+                            <ul>
+                                <li>Custo transparente e detalhado</li>
+                                <li>Pagamento proporcional ao trabalho executado</li>
+                                <li>Flexibilidade para ajustes no projeto</li>
+                                <li>Maior controle sobre o cronograma</li>
+                            </ul>
+                            <span class="risk-level low-risk">Risco Baixo</span>
+                        </div>
+                        <div class="risk-card fixed">
+                            <h5><i class="fas fa-file-invoice-dollar"></i> Valor Fechado</h5>
+                            <ul>
+                                <li>Custo definido no início do projeto</li>
+                                <li>Precisão no planejamento financeiro</li>
+                                <li>Risco de subestimação para o contratado</li>
+                                <li>Possível redução na qualidade para manter o preço</li>
+                            </ul>
+                            <span class="risk-level medium-risk">Risco Médio</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="labor-details" id="labor-details">
+                    <h4>Detalhes da Mão de Obra</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Serviço</th>
+                                <th>Profissional</th>
+                                <th>Quantidade</th>
+                                <th>Valor Unitário</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="labor-table-body">
+                            <!-- Será preenchido dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-chart-line"></i> Retorno sobre Investimento (ROI)</h3>
+                <div class="roi-calculator">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valor-imovel-antes">Valor do Imóvel Antes da Reforma</label>
+                            <input type="number" id="valor-imovel-antes" placeholder="Ex: 300000" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="valor-imovel-depois">Valor do Imóvel Após a Reforma</label>
+                            <input type="number" id="valor-imovel-depois" placeholder="Ex: 380000" min="0">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="calculateROI()">Calcular ROI</button>
+                    <div class="roi-result" id="roi-result">
+                        <h4>Resultado do Investimento</h4>
+                        <p>Investimento: R$ <span id="roi-investimento">0,00</span></p>
+                        <p>Valorização: R$ <span id="roi-valorizacao">0,00</span></p>
+                        <p>ROI: <span id="roi-percentual">0%</span></p>
+                        <p>Tempo de Retorno: <span id="roi-tempo">0</span> anos</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-file-contract"></i> Contrato de Prestação de Serviços</h3>
+                <p>Para gerar o contrato, preencha as informações abaixo:</p>
+                
+                <div class="contract-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="data-inicio">Data de Início Prevista</label>
+                            <input type="date" id="data-inicio">
+                        </div>
+                        <div class="form-group">
+                            <label for="data-fim">Data de Término Prevista</label>
+                            <input type="date" id="data-fim">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tempo-atraso">Tempo Mínimo de Atraso (dias)</label>
+                            <input type="number" id="tempo-atraso" min="1" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="multa-atraso">Multa por Atraso (%)</label>
+                            <input type="number" id="multa-atraso" min="0" max="100" step="0.1" value="0.5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nome-contratado">Nome do Contratado</label>
+                            <input type="text" id="nome-contratado" placeholder="Seu nome ou nome da empresa">
+                        </div>
+                        <div class="form-group">
+                            <label for="cpf-contratado">CPF/CNPJ do Contratado</label>
+                            <input type="text" id="cpf-contratado" placeholder="Seu CPF ou CNPJ">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nome-contratante">Nome do Contratante</label>
+                            <input type="text" id="nome-contratante" placeholder="Nome do cliente">
+                        </div>
+                        <div class="form-group">
+                            <label for="cpf-contratante">CPF/CNPJ do Contratante</label>
+                            <input type="text" id="cpf-contratante" placeholder="CPF ou CNPJ do cliente">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="endereco-obra">Endereço da Obra</label>
+                            <input type="text" id="endereco-obra" placeholder="Endereço completo da obra">
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="openContractModal()">
+                    <i class="fas fa-file-pdf"></i> Gerar Contrato
+                </button>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-save"></i> Salvar Orçamento</h3>
+                <p>Salve este orçamento para acessar posteriormente ou compartilhar com o cliente.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="budget-name">Nome do Orçamento</label>
+                        <input type="text" id="budget-name" placeholder="Ex: Reforma Casa da Praia">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-email">E-mail do Cliente (opcional)</label>
+                        <input type="email" id="client-email" placeholder="cliente@exemplo.com">
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="saveBudget()">
+                    <i class="fas fa-save"></i> Salvar Orçamento
+                </button>
+            </div>
+        </div>
+        
+        <div class="card" id="historyCard">
+            <h3><i class="fas fa-history"></i> Orçamentos Anteriores</h3>
+            <div id="budget-history"></div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal para o Contrato -->
+<div id="contractModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeContract()">&times;</span>
+        <div id="contractContent" class="contract-body">
+            <!-- Contrato será gerado aqui -->
+        </div>
+    </div>
+</div>
+
+<!-- Notificação -->
+<div id="notification" class="notification"></div>
+
+<script>
+    // Lista de materiais específica para cada tipo de serviço
+    const serviceMaterials = {
+        'casa-completa': [
+            { name: 'Estrutura e base', items: [
+                { name: 'Cimento', spec: 'Cimento CPII', unit: 'saco 50kg', baseQty: 0.3 },
+                { name: 'Areia média e grossa', spec: 'Areia Média', unit: 'm³', baseQty: 0.09 },
+                { name: 'Brita', spec: 'Brita 1', unit: 'm³', baseQty: 0.06 },
+                { name: 'Aço (vergalhão, estribos)', spec: 'Aço CA-50', unit: 'kg', baseQty: 8 },
+                { name: 'Concreto usinado ou preparado na obra', spec: 'Concreto Fck 20MPa', unit: 'm³', baseQty: 0.12 },
+                { name: 'Madeira para formas', spec: 'Madeira Reflorestada', unit: 'm²', baseQty: 2.5 },
+                { name: 'Pregos, arames', spec: 'Prego 18x27', unit: 'kg', baseQty: 0.2 }
+            ]},
+            { name: 'Vedação', items: [
+                { name: 'Blocos cerâmicos ou de concreto', spec: 'Bloco Cerâmico 6 furos', unit: 'un', baseQty: 12.5 },
+                { name: 'Argamassa de assentamento', spec: 'Argamassa AC I', unit: 'saco 20kg', baseQty: 0.8 }
+            ]},
+            { name: 'Cobertura', items: [
+                { name: 'Madeira ou estrutura metálica', spec: 'Madeira de Lei', unit: 'm²', baseQty: 0.5 },
+                { name: 'Telhas (cerâmica, fibrocimento, metálica)', spec: 'Telha Cerâmica', unit: 'un', baseQty: 15 },
+                { name: 'Calhas e rufos', spec: 'Calha Galvanizada', unit: 'm', baseQty: 0.8 }
+            ]},
+            { name: 'Instalações', items: [
+                { name: 'Fios e cabos elétricos', spec: 'Fio Cobre 2,5mm', unit: 'm', baseQty: 5 },
+                { name: 'Eletrodutos', spec: 'Eletroduto PVC 20mm', unit: 'm', baseQty: 3 },
+                { name: 'Caixas de passagem', spec: 'Caixa 4x2', unit: 'un', baseQty: 0.3 },
+                { name: 'Tubos e conexões hidráulicas', spec: 'Tubo PVC 25mm', unit: 'm', baseQty: 4 },
+                { name: 'Registro, válvulas', spec: 'Registro Gaveta', unit: 'un', baseQty: 0.2 }
+            ]},
+            { name: 'Acabamento', items: [
+                { name: 'Revestimentos', spec: 'Reboco', unit: 'm²', baseQty: 1 },
+                { name: 'Argamassas', spec: 'Argamassa AC II', unit: 'saco 20kg', baseQty: 0.5 },
+                { name: 'Rejunte', spec: 'Rejunte Standard', unit: 'kg', baseQty: 0.3 },
+                { name: 'Tintas', spec: 'Tinta Acrílica Standard', unit: 'l', baseQty: 0.3 },
+                { name: 'Louças e metais', spec: 'Bacia Sanitária', unit: 'un', baseQty: 0.1 }
+            ]}
+        ],
+        'reforma-completa': [
+            { name: 'Materiais Básicos', items: [
+                { name: 'Cimento', spec: 'Cimento CPII', unit: 'saco 50kg', baseQty: 0.2 },
+                { name: 'Areia', spec: 'Areia Média', unit: 'm³', baseQty: 0.05 },
+                { name: 'Massa pronta', spec: 'Massa Corrida', unit: 'kg', baseQty: 1.5 },
+                { name: 'Argamassa colante', spec: 'Argamassa AC I', unit: 'saco 20kg', baseQty: 0.6 },
+                { name: 'Rejunte', spec: 'Rejunte Standard', unit: 'kg', baseQty: 0.2 },
+                { name: 'Tintas', spec: 'Tinta Acrílica Standard', unit: 'l', baseQty: 0.25 },
+                { name: 'Massa corrida', spec: 'Massa Corrida', unit: 'kg', baseQty: 1.2 },
+                { name: 'Gesso', spec: 'Gesso em Pó', unit: 'kg', baseQty: 0.8 },
+                { name: 'Tubos e conexões', spec: 'Tubo PVC 20mm', unit: 'm', baseQty: 2 },
+                { name: 'Fios e eletrodutos', spec: 'Fio Cobre 1,5mm', unit: 'm', baseQty: 3 }
+            ]},
+            { name: 'Elementos Estruturais', items: [
+                { name: 'Portas, janelas (se houver troca)', spec: 'Porta de Madeira', unit: 'un', baseQty: 0.05 },
+                { name: 'Entulho (caçamba)', spec: 'Caçamba 5m³', unit: 'un', baseQty: 0.01 }
+            ]}
+        ],
+        'sobrado': [
+            { name: 'Estrutura e base', items: [
+                { name: 'Cimento', spec: 'Cimento CPII', unit: 'saco 50kg', baseQty: 0.35 },
+                { name: 'Areia média e grossa', spec: 'Areia Média', unit: 'm³', baseQty: 0.11 },
+                { name: 'Brita', spec: 'Brita 1', unit: 'm³', baseQty: 0.08 },
+                { name: 'Aço (vergalhão, estribos)', spec: 'Aço CA-50', unit: 'kg', baseQty: 12 },
+                { name: 'Concreto usinado ou preparado na obra', spec: 'Concreto Fck 25MPa', unit: 'm³', baseQty: 0.15 },
+                { name: 'Madeira para formas', spec: 'Madeira Reflorestada', unit: 'm²', baseQty: 3 },
+                { name: 'Pregos, arames', spec: 'Prego 18x27', unit: 'kg', baseQty: 0.25 }
+            ]},
+            { name: 'Estrutura Reforçada', items: [
+                { name: 'Aço reforçado (pilares e vigas)', spec: 'Aço CA-60', unit: 'kg', baseQty: 15 },
+                { name: 'Escoras', spec: 'Escora Metálica', unit: 'un', baseQty: 0.5 },
+                { name: 'Madeira para laje', spec: 'Madeira de Lei', unit: 'm²', baseQty: 4 },
+                { name: 'Concreto estrutural', spec: 'Concreto Fck 30MPa', unit: 'm³', baseQty: 0.18 }
+            ]},
+            { name: 'Elementos de Segurança', items: [
+                { name: 'Guarda-corpo (metal ou vidro)', spec: 'Guarda-Corpo Metálico', unit: 'm', baseQty: 0.3 },
+                { name: 'Escada (concreto, madeira ou metálica)', spec: 'Escada de Concreto', unit: 'm²', baseQty: 0.2 }
+            ]},
+            { name: 'Vedação', items: [
+                { name: 'Blocos cerâmicos ou de concreto', spec: 'Bloco Cerâmico 9 furos', unit: 'un', baseQty: 15 },
+                { name: 'Argamassa de assentamento', spec: 'Argamassa AC II', unit: 'saco 20kg', baseQty: 1 }
+            ]},
+            { name: 'Cobertura', items: [
+                { name: 'Madeira ou estrutura metálica', spec: 'Estrutura Metálica', unit: 'm²', baseQty: 0.6 },
+                { name: 'Telhas (cerâmica, fibrocimento, metálica)', spec: 'Telha Metálica', unit: 'un', baseQty: 18 },
+                { name: 'Calhas e rufos', spec: 'Calha Inox', unit: 'm', baseQty: 1 }
+            ]},
+            { name: 'Instalações', items: [
+                { name: 'Fios e cabos elétricos', spec: 'Fio Cobre 4mm', unit: 'm', baseQty: 7 },
+                { name: 'Eletrodutos', spec: 'Eletroduto PVC 25mm', unit: 'm', baseQty: 4 },
+                { name: 'Caixas de passagem', spec: 'Caixa 4x4', unit: 'un', baseQty: 0.4 },
+                { name: 'Tubos e conexões hidráulicas', spec: 'Tubo PVC 32mm', unit: 'm', baseQty: 5 },
+                { name: 'Registro, válvulas', spec: 'Válvula Gaveta', unit: 'un', baseQty: 0.3 }
+            ]},
+            { name: 'Acabamento', items: [
+                { name: 'Revestimentos', spec: 'Reboco', unit: 'm²', baseQty: 1.2 },
+                { name: 'Argamassas', spec: 'Argamassa AC III', unit: 'saco 20kg', baseQty: 0.7 },
+                { name: 'Rejunte', spec: 'Rejunte Premium', unit: 'kg', baseQty: 0.4 },
+                { name: 'Tintas', spec: 'Tinta Acrílica Premium', unit: 'l', baseQty: 0.35 },
+                { name: 'Louças e metais', spec: 'Lavabo', unit: 'un', baseQty: 0.15 }
+            ]}
+        ],
+        'laje': [
+            { name: 'Estrutura da Laje', items: [
+                { name: 'Cimento', spec: 'Cimento CPIII', unit: 'saco 50kg', baseQty: 0.4 },
+                { name: 'Areia', spec: 'Areia Fina', unit: 'm³', baseQty: 0.12 },
+                { name: 'Brita', spec: 'Brita 0', unit: 'm³', baseQty: 0.08 },
+                { name: 'Vergalhões', spec: 'Aço CA-50', unit: 'kg', baseQty: 10 },
+                { name: 'Treliças', spec: 'Treliça Soldada', unit: 'm²', baseQty: 1.1 },
+                { name: 'Blocos cerâmicos ou EPS', spec: 'Bloco EPS', unit: 'm²', baseQty: 0.8 },
+                { name: 'Tábuas para forma', spec: 'Tábua Pinus', unit: 'm²', baseQty: 2.5 },
+                { name: 'Escoras', spec: 'Escora Metálica', unit: 'un', baseQty: 0.8 },
+                { name: 'Arame recozido', spec: 'Arame 18 BWG', unit: 'kg', baseQty: 0.15 }
+            ]}
+        ],
+        'fundacao': [
+            { name: 'Estrutura da Fundação', items: [
+                { name: 'Cimento', spec: 'Cimento CPIV', unit: 'saco 50kg', baseQty: 0.35 },
+                { name: 'Areia grossa', spec: 'Areia Grossa', unit: 'm³', baseQty: 0.15 },
+                { name: 'Brita', spec: 'Brita 2', unit: 'm³', baseQty: 0.1 },
+                { name: 'Vergalhões', spec: 'Aço CA-60', unit: 'kg', baseQty: 8 },
+                { name: 'Concreto', spec: 'Concreto Fck 25MPa', unit: 'm³', baseQty: 0.2 },
+                { name: 'Madeira para formas', spec: 'Madeira de Lei', unit: 'm²', baseQty: 2 },
+                { name: 'Impermeabilizante (baldrame)', spec: 'Impermeabilizante Asfáltico', unit: 'l', baseQty: 0.5 },
+                { name: 'Lona plástica', spec: 'Lona PE 150µ', unit: 'm²', baseQty: 1.2 }
+            ]}
+        ],
+        'estrutura-telhado': [
+            { name: 'Estrutura do Telhado', items: [
+                { name: 'Madeira (caibro, ripa, viga) ou estrutura metálica', spec: 'Madeira de Lei', unit: 'm²', baseQty: 0.7 },
+                { name: 'Telhas', spec: 'Telha Cerâmica', unit: 'un', baseQty: 20 },
+                { name: 'Parafusos ou pregos', spec: 'Prego 15x15', unit: 'kg', baseQty: 0.2 },
+                { name: 'Manta térmica', spec: 'Manta Alumínio', unit: 'm²', baseQty: 1.1 },
+                { name: 'Calhas e rufos', spec: 'Calha Galvanizada', unit: 'm', baseQty: 0.9 }
+            ]}
+        ],
+        'alvenaria': [
+            { name: 'Estrutura de Alvenaria', items: [
+                { name: 'Blocos cerâmicos ou de concreto', spec: 'Bloco Cerâmico 6 furos', unit: 'un', baseQty: 12.5 },
+                { name: 'Cimento', spec: 'Cimento CPII', unit: 'saco 50kg', baseQty: 0.08 },
+                { name: 'Areia média', spec: 'Areia Média', unit: 'm³', baseQty: 0.058 },
+                { name: 'Argamassa pronta', spec: 'Argamassa AC I', unit: 'saco 20kg', baseQty: 0.7 },
+                { name: 'Linha, prumo, nível', spec: 'Linha de Nylon', unit: 'un', baseQty: 0.1 }
+            ]}
+        ],
+        'reboco': [
+            { name: 'Acabamento de Reboco', items: [
+                { name: 'Cimento', spec: 'Cimento CPII', unit: 'saco 50kg', baseQty: 0.065 },
+                { name: 'Areia fina', spec: 'Areia Fina', unit: 'm³', baseQty: 0.07 },
+                { name: 'Cal hidratada (opcional)', spec: 'Cal Hidratada CH I', unit: 'saco 20kg', baseQty: 0.032 },
+                { name: 'Argamassa pronta', spec: 'Argamassa AC II', unit: 'saco 20kg', baseQty: 0.8 },
+                { name: 'Aditivo plastificante', spec: 'Aditivo Plastificante', unit: 'l', baseQty: 0.05 }
+            ]}
+        ],
+        'contrapiso': [
+            { name: 'Base de Contrapiso', items: [
+                { name: 'Cimento', spec: 'Cimento CPII', unit: 'saco 50kg', baseQty: 0.08 },
+                { name: 'Areia média', spec: 'Areia Média', unit: 'm³', baseQty: 0.06 },
+                { name: 'Brita (se estrutural)', spec: 'Brita 0', unit: 'm³', baseQty: 0.02 },
+                { name: 'Malha pop', spec: 'Malha Q138', unit: 'm²', baseQty: 1.05 },
+                { name: 'Lona plástica', spec: 'Lona PE 100µ', unit: 'm²', baseQty: 1.1 },
+                { name: 'Aditivo nivelador (opcional)', spec: 'Aditivo Nivelador', unit: 'l', baseQty: 0.03 }
+            ]}
+        ],
+        'pintura': [
+            { name: 'Materiais de Pintura', items: [
+                { name: 'Selador', spec: 'Selador Acrílico', unit: 'l', baseQty: 0.15 },
+                { name: 'Massa corrida ou acrílica', spec: 'Massa Corrida', unit: 'kg', baseQty: 0.2 },
+                { name: 'Lixas', spec: 'Lixa 120', unit: 'un', baseQty: 0.3 },
+                { name: 'Tinta (PVA, acrílica, esmalte)', spec: 'Tinta Acrílica Standard', unit: 'l', baseQty: 0.3 },
+                { name: 'Rolo, pincel, bandeja', spec: 'Rolo 9mm', unit: 'un', baseQty: 0.1 },
+                { name: 'Fita crepe', spec: 'Fita Crepe', unit: 'un', baseQty: 0.2 }
+            ]}
+        ],
+        'piso-ceramico': [
+            { name: 'Materiais para Piso', items: [
+                { name: 'Piso cerâmico ou porcelanato', spec: 'Piso Cerâmico 30x30', unit: 'm²', baseQty: 1.1 },
+                { name: 'Argamassa colante', spec: 'Argamassa AC I', unit: 'saco 20kg', baseQty: 0.4 },
+                { name: 'Rejunte', spec: 'Rejunte Standard', unit: 'kg', baseQty: 0.2 },
+                { name: 'Espaçadores', spec: 'Espaçador 2mm', unit: 'un', baseQty: 0.5 },
+                { name: 'Niveladores', spec: 'Nivelador de Piso', unit: 'un', baseQty: 0.2 }
+            ]}
+        ],
+        'azulejamento': [
+            { name: 'Materiais para Azulejos', items: [
+                { name: 'Azulejos', spec: 'Azulejo 20x20cm', unit: 'm²', baseQty: 1.1 },
+                { name: 'Argamassa colante', spec: 'Argamassa AC II', unit: 'saco 20kg', baseQty: 0.4 },
+                { name: 'Rejunte', spec: 'Rejunte Premium', unit: 'kg', baseQty: 0.2 },
+                { name: 'Espaçadores', spec: 'Espaçador 3mm', unit: 'un', baseQty: 0.6 },
+                { name: 'Cantoneiras', spec: 'Cantoneira Alumínio', unit: 'm', baseQty: 0.3 }
+            ]}
+        ],
+        'forro-gesso': [
+            { name: 'Materiais para Forro', items: [
+                { name: 'Placas de gesso', spec: 'Placa Gesso 12mm', unit: 'm²', baseQty: 1.05 },
+                { name: 'Perfis metálicos', spec: 'Perfil Perimetral', unit: 'm', baseQty: 0.8 },
+                { name: 'Tirantes', spec: 'Tirante Gesso', unit: 'un', baseQty: 0.4 },
+                { name: 'Parafusos', spec: 'Parafuso Gesso', unit: 'un', baseQty: 2 },
+                { name: 'Massa para gesso', spec: 'Massa PVA', unit: 'kg', baseQty: 0.3 },
+                { name: 'Fita telada', spec: 'Fita Telada', unit: 'm', baseQty: 0.5 }
+            ]}
+        ],
+        'instalacao-eletrica': [
+            { name: 'Materiais Elétricos', items: [
+                { name: 'Fios e cabos', spec: 'Fio Cobre 2,5mm', unit: 'm', baseQty: 5 },
+                { name: 'Eletrodutos', spec: 'Eletroduto PVC 20mm', unit: 'm', baseQty: 2.5 },
+                { name: 'Caixas de passagem', spec: 'Caixa 4x2', unit: 'un', baseQty: 0.3 },
+                { name: 'Disjuntores', spec: 'Disjuntor 32A', unit: 'un', baseQty: 0.1 },
+                { name: 'Quadro de distribuição', spec: 'QDC 4 Disjuntores', unit: 'un', baseQty: 0.05 },
+                { name: 'Tomadas e interruptores', spec: 'Tomada 2P+T', unit: 'un', baseQty: 0.2 },
+                { name: 'Conectores', spec: 'Conector Faston', unit: 'un', baseQty: 0.5 }
+            ]}
+        ],
+        'instalacao-hidraulica': [
+            { name: 'Materiais Hidráulicos', items: [
+                { name: 'Tubos PVC (água fria, esgoto)', spec: 'Tubo PVC 20mm', unit: 'm', baseQty: 3 },
+                { name: 'Conexões', spec: 'Conexão PVC 20mm', unit: 'un', baseQty: 4 },
+                { name: 'Cola PVC', spec: 'Cola PVC', unit: 'un', baseQty: 0.1 },
+                { name: 'Registros', spec: 'Registro Gaveta', unit: 'un', baseQty: 0.2 },
+                { name: 'Torneiras', spec: 'Torneira Bica', unit: 'un', baseQty: 0.1 },
+                { name: 'Sifões', spec: 'Sifão Flexível', unit: 'un', baseQty: 0.1 },
+                { name: 'Caixa sifonada', spec: 'Caixa Sifonada', unit: 'un', baseQty: 0.05 },
+                { name: 'Caixa d\'água', spec: 'Caixa 500L', unit: 'un', baseQty: 0.01 }
+            ]}
+        ],
+        'impermeabilizacao': [
+            { name: 'Materiais de Impermeabilização', items: [
+                { name: 'Manta asfáltica ou impermeabilizante líquido', spec: 'Manta Asfáltica', unit: 'm²', baseQty: 1.2 },
+                { name: 'Primer', spec: 'Primer Asfáltico', unit: 'l', baseQty: 0.3 },
+                { name: 'Tela de poliéster', spec: 'Tela Poliéster', unit: 'm²', baseQty: 1.1 },
+                { name: 'Argamassa polimérica', spec: 'Argamassa Polimérica', unit: 'kg', baseQty: 0.5 },
+                { name: 'Rolo e trincha', spec: 'Rolo 18mm', unit: 'un', baseQty: 0.1 }
+            ]}
+        ]
+    };
+    
+    // DADOS DO SISTEMA
+    const marketData = {
+        sudeste: { 
+            cimento: { 
+                'Cimento CPII': 35, 
+                'Cimento CPIII': 38, 
+                'Cimento CPIV': 42, 
+                'Cimento CPV-ARI': 45 
+            }, 
+            areia: { 
+                'Areia Média': 80, 
+                'Areia Fina': 75, 
+                'Areia Grossa': 85 
+            }, 
+            cal: { 
+                'Cal Hidratada CH I': 25, 
+                'Cal Hidratada CH II': 28, 
+                'Cal Hidratada CH III': 32 
+            }, 
+            bloco: { 
+                'Bloco Cerâmico 6 furos': 2.5, 
+                'Bloco Cerâmico 9 furos': 3.2, 
+                'Bloco de Concreto': 4.5 
+            }, 
+            tinta: { 
+                'Tinta Acrílica Standard': 220, 
+                'Tinta Acrílica Premium': 280, 
+                'Tinta Látex PVA': 180, 
+                'Tinta Esmalte Sintético': 150, 
+                'Tinta Verniz Acetinado': 120 
+            }, 
+            laje: { 
+                'Laje Pré-moldada': 85, 
+                'Laje Treliçada': 95 
+            }, 
+            aco: { 
+                'Aço CA-50': 6, 
+                'Aço CA-60': 6.5 
+            }, 
+            madeira: { 
+                'Madeira de Lei': 800, 
+                'Madeira Reflorestada': 600, 
+                'Madeira Pinus': 450 
+            }, 
+            impermeabilizante: { 
+                'Impermeabilizante Acrílico': 45, 
+                'Impermeabilizante Asfáltico': 38, 
+                'Manta Asfáltica': 65 
+            }, 
+            brita: { 
+                'Brita 1': 90, 
+                'Brita 2': 85, 
+                'Brita 0': 95 
+            }, 
+            fio: { 
+                'Fio Cobre 1,5mm': 3.5, 
+                'Fio Cobre 2,5mm': 5.2, 
+                'Fio Cobre 4mm': 7.8, 
+                'Fio Cobre 6mm': 11.5 
+            }, 
+            tubo: { 
+                'Tubo PVC 20mm': 8, 
+                'Tubo PVC 25mm': 10, 
+                'Tubo PVC 32mm': 14, 
+                'Tubo PVC 40mm': 18 
+            }, 
+            azulejo: { 
+                'Azulejo 20x20cm': 2.8, 
+                'Azulejo 30x30cm': 4.2, 
+                'Azulejo 40x40cm': 6.5, 
+                'Porcelanato 60x60cm': 12.8 
+            }, 
+            argamassa: { 
+                'Argamassa AC I': 30, 
+                'Argamassa AC II': 35, 
+                'Argamassa AC III': 42 
+            }, 
+            piso: { 
+                'Piso Cerâmico 30x30': 45, 
+                'Piso Porcelanato 60x60': 85, 
+                'Piso Vinílico': 25, 
+                'Piso Laminado': 65 
+            }, 
+            diaria: 180, 
+            qualidade: { padrao: 1, premium: 1.3, economico: 0.8 }
+        },
+        sul: { 
+            cimento: { 
+                'Cimento CPII': 32, 
+                'Cimento CPIII': 35, 
+                'Cimento CPIV': 39, 
+                'Cimento CPV-ARI': 42 
+            }, 
+            areia: { 
+                'Areia Média': 75, 
+                'Areia Fina': 70, 
+                'Areia Grossa': 80 
+            }, 
+            cal: { 
+                'Cal Hidratada CH I': 23, 
+                'Cal Hidratada CH II': 26, 
+                'Cal Hidratada CH III': 30 
+            }, 
+            bloco: { 
+                'Bloco Cerâmico 6 furos': 2.3, 
+                'Bloco Cerâmico 9 furos': 3.0, 
+                'Bloco de Concreto': 4.2 
+            }, 
+            tinta: { 
+                'Tinta Acrílica Standard': 210, 
+                'Tinta Acrílica Premium': 270, 
+                'Tinta Látex PVA': 170, 
+                'Tinta Esmalte Sintético': 145, 
+                'Tinta Verniz Acetinado': 115 
+            }, 
+            laje: { 
+                'Laje Pré-moldada': 80, 
+                'Laje Treliçada': 90 
+            }, 
+            aco: { 
+                'Aço CA-50': 5.8, 
+                'Aço CA-60': 6.2 
+            }, 
+            madeira: { 
+                'Madeira de Lei': 750, 
+                'Madeira Reflorestada': 570, 
+                'Madeira Pinus': 420 
+            }, 
+            impermeabilizante: { 
+                'Impermeabilizante Acrílico': 42, 
+                'Impermeabilizante Asfáltico': 36, 
+                'Manta Asfáltica': 62 
+            }, 
+            brita: { 
+                'Brita 1': 85, 
+                'Brita 2': 80, 
+                'Brita 0': 90 
+            }, 
+            fio: { 
+                'Fio Cobre 1,5mm': 3.3, 
+                'Fio Cobre 2,5mm': 5.0, 
+                'Fio Cobre 4mm': 7.5, 
+                'Fio Cobre 6mm': 11.0 
+            }, 
+            tubo: { 
+                'Tubo PVC 20mm': 7.5, 
+                'Tubo PVC 25mm': 9.5, 
+                'Tubo PVC 32mm': 13.5, 
+                'Tubo PVC 40mm': 17.0 
+            }, 
+            azulejo: { 
+                'Azulejo 20x20cm': 2.6, 
+                'Azulejo 30x30cm': 4.0, 
+                'Azulejo 40x40cm': 6.2, 
+                'Porcelanato 60x60cm': 12.0 
+            }, 
+            argamassa: { 
+                'Argamassa AC I': 28, 
+                'Argamassa AC II': 33, 
+                'Argamassa AC III': 40 
+            }, 
+            piso: { 
+                'Piso Cerâmico 30x30': 42, 
+                'Piso Porcelanato 60x60': 80, 
+                'Piso Vinílico': 23, 
+                'Piso Laminado': 60 
+            }, 
+            diaria: 160, 
+            qualidade: { padrao: 1, premium: 1.25, economico: 0.85 }
+        },
+        nordeste: { 
+            cimento: { 
+                'Cimento CPII': 38, 
+                'Cimento CPIII': 41, 
+                'Cimento CPIV': 45, 
+                'Cimento CPV-ARI': 48 
+            }, 
+            areia: { 
+                'Areia Média': 70, 
+                'Areia Fina': 65, 
+                'Areia Grossa': 75 
+            }, 
+            cal: { 
+                'Cal Hidratada CH I': 27, 
+                'Cal Hidratada CH II': 30, 
+                'Cal Hidratada CH III': 34 
+            }, 
+            bloco: { 
+                'Bloco Cerâmico 6 furos': 2.7, 
+                'Bloco Cerâmico 9 furos': 3.4, 
+                'Bloco de Concreto': 4.8 
+            }, 
+            tinta: { 
+                'Tinta Acrílica Standard': 230, 
+                'Tinta Acrílica Premium': 290, 
+                'Tinta Látex PVA': 190, 
+                'Tinta Esmalte Sintético': 160, 
+                'Tinta Verniz Acetinado': 130 
+            }, 
+            laje: { 
+                'Laje Pré-moldada': 90, 
+                'Laje Treliçada': 100 
+            }, 
+            aco: { 
+                'Aço CA-50': 6.2, 
+                'Aço CA-60': 6.8 
+            }, 
+            madeira: { 
+                'Madeira de Lei': 850, 
+                'Madeira Reflorestada': 650, 
+                'Madeira Pinus': 480 
+            }, 
+            impermeabilizante: { 
+                'Impermeabilizante Acrílico': 48, 
+                'Impermeabilizante Asfáltico': 40, 
+                'Manta Asfáltica': 68 
+            }, 
+            brita: { 
+                'Brita 1': 95, 
+                'Brita 2': 90, 
+                'Brita 0': 100 
+            }, 
+            fio: { 
+                'Fio Cobre 1,5mm': 3.7, 
+                'Fio Cobre 2,5mm': 5.5, 
+                'Fio Cobre 4mm': 8.2, 
+                'Fio Cobre 6mm': 12.0 
+            }, 
+            tubo: { 
+                'Tubo PVC 20mm': 8.5, 
+                'Tubo PVC 25mm': 10.5, 
+                'Tubo PVC 32mm': 14.5, 
+                'Tubo PVC 40mm': 19.0 
+            }, 
+            azulejo: { 
+                'Azulejo 20x20cm': 3.0, 
+                'Azulejo 30x30cm': 4.5, 
+                'Azulejo 40x40cm': 7.0, 
+                'Porcelanato 60x60cm': 13.5 
+            }, 
+            argamassa: { 
+                'Argamassa AC I': 32, 
+                'Argamassa AC II': 37, 
+                'Argamassa AC III': 44 
+            }, 
+            piso: { 
+                'Piso Cerâmico 30x30': 48, 
+                'Piso Porcelanato 60x60': 90, 
+                'Piso Vinílico': 27, 
+                'Piso Laminado': 70 
+            }, 
+            diaria: 140, 
+            qualidade: { padrao: 1, premium: 1.35, economico: 0.75 }
+        },
+        centro_oeste: { 
+            cimento: { 
+                'Cimento CPII': 36, 
+                'Cimento CPIII': 39, 
+                'Cimento CPIV': 43, 
+                'Cimento CPV-ARI': 46 
+            }, 
+            areia: { 
+                'Areia Média': 78, 
+                'Areia Fina': 73, 
+                'Areia Grossa': 83 
+            }, 
+            cal: { 
+                'Cal Hidratada CH I': 26, 
+                'Cal Hidratada CH II': 29, 
+                'Cal Hidratada CH III': 33 
+            }, 
+            bloco: { 
+                'Bloco Cerâmico 6 furos': 2.6, 
+                'Bloco Cerâmico 9 furos': 3.3, 
+                'Bloco de Concreto': 4.6 
+            }, 
+            tinta: { 
+                'Tinta Acrílica Standard': 225, 
+                'Tinta Acrílica Premium': 285, 
+                'Tinta Látex PVA': 185, 
+                'Tinta Esmalte Sintético': 155, 
+                'Tinta Verniz Acetinado': 125 
+            }, 
+            laje: { 
+                'Laje Pré-moldada': 88, 
+                'Laje Treliçada': 98 
+            }, 
+            aco: { 
+                'Aço CA-50': 6.1, 
+                'Aço CA-60': 6.6 
+            }, 
+            madeira: { 
+                'Madeira de Lei': 820, 
+                'Madeira Reflorestada': 620, 
+                'Madeira Pinus': 460 
+            }, 
+            impermeabilizante: { 
+                'Impermeabilizante Acrílico': 47, 
+                'Impermeabilizante Asfáltico': 39, 
+                'Manta Asfáltica': 66 
+            }, 
+            brita: { 
+                'Brita 1': 93, 
+                'Brita 2': 88, 
+                'Brita 0': 98 
+            }, 
+            fio: { 
+                'Fio Cobre 1,5mm': 3.6, 
+                'Fio Cobre 2,5mm': 5.3, 
+                'Fio Cobre 4mm': 8.0, 
+                'Fio Cobre 6mm': 11.8 
+            }, 
+            tubo: { 
+                'Tubo PVC 20mm': 8.2, 
+                'Tubo PVC 25mm': 10.2, 
+                'Tubo PVC 32mm': 14.2, 
+                'Tubo PVC 40mm': 18.5 
+            }, 
+            azulejo: { 
+                'Azulejo 20x20cm': 2.9, 
+                'Azulejo 30x30cm': 4.3, 
+                'Azulejo 40x40cm': 6.8, 
+                'Porcelanato 60x60cm': 13.2 
+            }, 
+            argamassa: { 
+                'Argamassa AC I': 31, 
+                'Argamassa AC II': 36, 
+                'Argamassa AC III': 43 
+            }, 
+            piso: { 
+                'Piso Cerâmico 30x30': 47, 
+                'Piso Porcelanato 60x60': 88, 
+                'Piso Vinílico': 26, 
+                'Piso Laminado': 68 
+            }, 
+            diaria: 170, 
+            qualidade: { padrao: 1, premium: 1.32, economico: 0.78 }
+        },
+        norte: { 
+            cimento: { 
+                'Cimento CPII': 40, 
+                'Cimento CPII': 43, 
+                'Cimento CPIV': 47, 
+                'Cimento CPV-ARI': 50 
+            }, 
+            areia: { 
+                'Areia Média': 85, 
+                'Areia Fina': 80, 
+                'Areia Grossa': 90 
+            }, 
+            cal: { 
+                'Cal Hidratada CH I': 28, 
+                'Cal Hidratada CH II': 31, 
+                'Cal Hidratada CH III': 35 
+            }, 
+            bloco: { 
+                'Bloco Cerâmico 6 furos': 2.8, 
+                'Bloco Cerâmico 9 furos': 3.5, 
+                'Bloco de Concreto': 5.0 
+            }, 
+            tinta: { 
+                'Tinta Acrílica Standard': 240, 
+                'Tinta Acrílica Premium': 300, 
+                'Tinta Látex PVA': 200, 
+                'Tinta Esmalte Sintético': 170, 
+                'Tinta Verniz Acetinado': 140 
+            }, 
+            laje: { 
+                'Laje Pré-moldada': 95, 
+                'Laje Treliçada': 105 
+            }, 
+            aco: { 
+                'Aço CA-50': 6.5, 
+                'Aço CA-60': 7.0 
+            }, 
+            madeira: { 
+                'Madeira de Lei': 900, 
+                'Madeira Reflorestada': 700, 
+                'Madeira Pinus': 500 
+            }, 
+            impermeabilizante: { 
+                'Impermeabilizante Acrílico': 50, 
+                'Impermeabilizante Asfáltico': 42, 
+                'Manta Asfáltica': 70 
+            }, 
+            brita: { 
+                'Brita 1': 100, 
+                'Brita 2': 95, 
+                'Brita 0': 105 
+            }, 
+            fio: { 
+                'Fio Cobre 1,5mm': 4.0, 
+                'Fio Cobre 2,5mm': 5.8, 
+                'Fio Cobre 4mm': 8.5, 
+                'Fio Cobre 6mm': 12.5 
+            }, 
+            tubo: { 
+                'Tubo PVC 20mm': 9.0, 
+                'Tubo PVC 25mm': 11.0, 
+                'Tubo PVC 32mm': 15.0, 
+                'Tubo PVC 40mm': 20.0 
+            }, 
+            azulejo: { 
+                'Azulejo 20x20cm': 3.2, 
+                'Azulejo 30x30cm': 4.8, 
+                'Azulejo 40x40cm': 7.5, 
+                'Porcelanato 60x60cm': 14.0 
+            }, 
+            argamassa: { 
+                'Argamassa AC I': 34, 
+                'Argamassa AC II': 39, 
+                'Argamassa AC III': 46 
+            }, 
+            piso: { 
+                'Piso Cerâmico 30x30': 50, 
+                'Piso Porcelanato 60x60': 95, 
+                'Piso Vinílico': 30, 
+                'Piso Laminado': 75 
+            }, 
+            diaria: 190, 
+            qualidade: { padrao: 1, premium: 1.4, economico: 0.7 }
+        }
+    };
+    
+    const timeCoefficients = { // dias por m² ou por unidade de projeto
+        laje: 1.5, alvenaria: 1.2, reboco: 0.8, pintura: 0.5, azulejamento: 0.7, 'piso-ceramico': 0.6, 
+        'instalacao-eletrica': 0.8, 'instalacao-hidraulica': 0.9, 'banheiro-completo': 10, 'cozinha-completa': 12, 
+        'reforma-completa': 1.5, 'casa-completa': 2.5, fundacao: 2.0, 'estrutura-telhado': 1.8, contrapiso: 0.7,
+        'forro-gesso': 0.6, impermeabilizacao: 0.9, sobrado: 3.0
+    };
+    
+    // Perguntas específicas para cada tipo de serviço
+    const serviceQuestions = {
+        'casa-completa': [
+            { id: 'tipo-fundacao', label: 'Tipo de Fundação', type: 'select', options: ['sapata', 'radier', 'estacas'] },
+            { id: 'numero-pavimentos', label: 'Número de Pavimentos', type: 'number', min: 1, max: 3 },
+            { id: 'tipo-telhado', label: 'Tipo de Telhado', type: 'select', options: ['fibrocimento', 'metálico', 'cerâmico', 'laje'] }
+        ],
+        'reforma-completa': [
+            { id: 'tipo-reforma', label: 'Tipo de Reforma', type: 'select', options: ['cosmética', 'estrutural', 'completa'] },
+            { id: 'conservar-estrutura', label: 'Conservar Estrutura Existente?', type: 'checkbox' },
+            { id: 'necessidade-adaptacao', label: 'Necessidade de Adaptações (Acessibilidade)', type: 'checkbox' }
+        ],
+        'pintura': [
+            { id: 'tipo-superficie', label: 'Tipo de Superfície', type: 'select', options: ['parede', 'teto', 'madeira', 'metal'] },
+            { id: 'preparacao-superficie', label: 'Necessita Preparação da Superfície?', type: 'checkbox' },
+            { id: 'numero-demãos', label: 'Número de Demãos', type: 'number', min: 1, max: 3 }
+        ],
+        'instalacao-eletrica': [
+            { id: 'padrao-instalacao', label: 'Padrão da Instalação', type: 'select', options: ['antigo', 'atualizado', 'novo'] },
+            { id: 'numero-pontos', label: 'Número de Pontos (Tomadas/Luzes)', type: 'number', min: 1 },
+            { id: 'necessidade-quadro', label: 'Necessita Novo Quadro de Distribuição?', type: 'checkbox' }
+        ],
+        'instalacao-hidraulica': [
+            { id: 'tipo-tubulacao', label: 'Tipo de Tubulação', type: 'select', options: ['PVC', 'cobre', 'PPR'] },
+            { id: 'numero-pontos', label: 'Número de Pontos (Torneiras/Chuveiros)', type: 'number', min: 1 },
+            { id: 'necessidade-caixa-dagua', label: 'Necessita Nova Caixa D\'água?', type: 'checkbox' }
+        ]
+    };
+    
+    // Profissionais para cálculo da mão de obra
+    const laborProfessionals = {
+        'laje': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 2 },
+            { name: 'Servente', dailyRate: 120, quantity: 2 }
+        ],
+        'alvenaria': [
+            { name: 'Pedreiro', dailyRate: 180, quantity: 2 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'reboco': [
+            { name: 'Pedreiro', dailyRate: 180, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'pintura': [
+            { name: 'Pintor', dailyRate: 200, quantity: 1 },
+            { name: 'Ajudante', dailyRate: 130, quantity: 1 }
+        ],
+        'azulejamento': [
+            { name: 'Azulejista', dailyRate: 220, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'piso-ceramico': [
+            { name: 'Ladrilheiro', dailyRate: 210, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'instalacao-eletrica': [
+            { name: 'Eletricista', dailyRate: 280, quantity: 1 },
+            { name: 'Ajudante', dailyRate: 130, quantity: 1 }
+        ],
+        'instalacao-hidraulica': [
+            { name: 'Encanador', dailyRate: 260, quantity: 1 },
+            { name: 'Ajudante', dailyRate: 130, quantity: 1 }
+        ],
+        'demolicao': [
+            { name: 'Demolidor', dailyRate: 170, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'impermeabilizacao': [
+            { name: 'Impermeabilizador', dailyRate: 300, quantity: 1 },
+            { name: 'Ajudante', dailyRate: 130, quantity: 1 }
+        ],
+        'banheiro-completo': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 1 },
+            { name: 'Azulejista', dailyRate: 220, quantity: 1 },
+            { name: 'Eletricista', dailyRate: 280, quantity: 1 },
+            { name: 'Encanador', dailyRate: 260, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'cozinha-completa': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 1 },
+            { name: 'Azulejista', dailyRate: 220, quantity: 1 },
+            { name: 'Eletricista', dailyRate: 280, quantity: 1 },
+            { name: 'Encanador', dailyRate: 260, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'reforma-completa': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 2 },
+            { name: 'Eletricista', dailyRate: 280, quantity: 1 },
+            { name: 'Encanador', dailyRate: 260, quantity: 1 },
+            { name: 'Pintor', dailyRate: 200, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 2 }
+        ],
+        'casa-completa': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 3 },
+            { name: 'Eletricista', dailyRate: 280, quantity: 1 },
+            { name: 'Encanador', dailyRate: 260, quantity: 1 },
+            { name: 'Pintor', dailyRate: 200, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 3 }
+        ],
+        'fundacao': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 2 },
+            { name: 'Servente', dailyRate: 120, quantity: 2 }
+        ],
+        'estrutura-telhado': [
+            { name: 'Carpinteiro', dailyRate: 220, quantity: 2 },
+            { name: 'Ajudante', dailyRate: 130, quantity: 1 }
+        ],
+        'contrapiso': [
+            { name: 'Pedreiro', dailyRate: 180, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 1 }
+        ],
+        'forro-gesso': [
+            { name: 'Gesseiro', dailyRate: 240, quantity: 1 },
+            { name: 'Ajudante', dailyRate: 130, quantity: 1 }
+        ],
+        'sobrado': [
+            { name: 'Mestre de Obras', dailyRate: 250, quantity: 1 },
+            { name: 'Pedreiro', dailyRate: 180, quantity: 4 },
+            { name: 'Eletricista', dailyRate: 280, quantity: 1 },
+            { name: 'Encanador', dailyRate: 260, quantity: 1 },
+            { name: 'Pintor', dailyRate: 200, quantity: 1 },
+            { name: 'Carpinteiro', dailyRate: 220, quantity: 1 },
+            { name: 'Servente', dailyRate: 120, quantity: 4 }
+        ]
+    };
+    
+    // Multiplicadores para cálculo por valor fechado
+    const fixedPriceMultipliers = {
+        'laje': 1.8,        // 80% acima do custo de materiais
+        'alvenaria': 1.6,   // 60% acima do custo de materiais
+        'reboco': 1.5,      // 50% acima do custo de materiais
+        'pintura': 2.0,     // 100% acima do custo de materiais
+        'azulejamento': 1.8, // 80% acima do custo de materiais
+        'piso-ceramico': 1.7, // 70% acima do custo de materiais
+        'instalacao-eletrica': 2.2, // 120% acima do custo de materiais
+        'instalacao-hidraulica': 2.1, // 110% acima do custo de materiais
+        'demolicao': 0.8,   // 20% abaixo do custo de materiais (menor complexidade)
+        'impermeabilizacao': 2.5, // 150% acima do custo de materiais (especializado)
+        'banheiro-completo': 1.9, // 90% acima do custo de materiais
+        'cozinha-completa': 1.8, // 80% acima do custo de materiais
+        'reforma-completa': 1.7, // 70% acima do custo de materiais
+        'casa-completa': 1.6, // 60% acima do custo de materiais
+        'fundacao': 1.8,
+        'estrutura-telhado': 1.7,
+        'contrapiso': 1.5,
+        'forro-gesso': 1.9,
+        'sobrado': 1.7
+    };
+    
+    let selectedService = '';
+    let projectDetails = {};
+    let finalMaterialList = [];
+    let cameraStream = null;
+    let facingMode = 'environment'; // 'user' para câmera frontal, 'environment' para traseira
+    let budgetHistory = JSON.parse(localStorage.getItem('budgetHistory')) || [];
+    let calculationMethod = 'daily'; // 'daily' ou 'fixed'
+    let dailyLaborCost = 0;
+    let fixedLaborCost = 0;
+
+    // EVENT LISTENERS
+    document.addEventListener('DOMContentLoaded', () => {
+        // Carregar histórico de orçamentos
+        loadBudgetHistory();
+        
+        // Event listeners para seleção de serviço
+        document.querySelectorAll('.service-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedService = this.dataset.service;
+                updateProgress(2);
+                loadServiceQuestions(selectedService);
+                document.getElementById('projectScopeCard').style.display = 'block';
+                document.getElementById('projectScopeCard').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        
+        // Event listener para validação do formulário
+        document.getElementById('areaTotal').addEventListener('input', checkFormValidity);
+        document.getElementById('comprimento').addEventListener('input', calculateAreaFromDimensions);
+        document.getElementById('largura').addEventListener('input', calculateAreaFromDimensions);
+        
+        // Event listeners para câmera
+        document.getElementById('capture-btn').addEventListener('click', captureImage);
+        document.getElementById('switch-camera-btn').addEventListener('click', switchCamera);
+        document.getElementById('use-measurements-btn').addEventListener('click', useCameraMeasurements);
+    });
+
+    function updateProgress(step) {
+        // Atualiza a barra de progresso
+        const progressBar = document.getElementById('progressBar');
+        progressBar.style.width = `${step * 20}%`;
+        
+        // Atualiza os passos
+        for (let i = 1; i <= 5; i++) {
+            const stepElement = document.getElementById(`step${i}`);
+            if (i <= step) {
+                stepElement.classList.add('active');
+            } else {
+                stepElement.classList.remove('active');
+            }
+        }
+    }
+
+    function loadServiceQuestions(service) {
+        const container = document.getElementById('dynamicQuestions');
+        container.innerHTML = '';
+        
+        if (serviceQuestions[service]) {
+            serviceQuestions[service].forEach(question => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'service-question';
+                
+                const label = document.createElement('label');
+                label.setAttribute('for', question.id);
+                label.textContent = question.label;
+                questionDiv.appendChild(label);
+                
+                let input;
+                if (question.type === 'select') {
+                    input = document.createElement('select');
+                    input.id = question.id;
+                    
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = '';
+                    defaultOption.textContent = 'Selecione uma opção';
+                    input.appendChild(defaultOption);
+                    
+                    question.options.forEach(option => {
+                        const optionElement = document.createElement('option');
+                        optionElement.value = option;
+                        optionElement.textContent = option;
+                        input.appendChild(optionElement);
+                    });
+                } else if (question.type === 'checkbox') {
+                    const checkboxContainer = document.createElement('div');
+                    checkboxContainer.className = 'checkbox-container';
+                    
+                    input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.id = question.id;
+                    
+                    const span = document.createElement('span');
+                    span.textContent = 'Sim';
+                    
+                    checkboxContainer.appendChild(input);
+                    checkboxContainer.appendChild(span);
+                    questionDiv.appendChild(checkboxContainer);
+                } else {
+                    input = document.createElement('input');
+                    input.type = question.type;
+                    input.id = question.id;
+                    if (question.min) input.min = question.min;
+                    if (question.max) input.max = question.max;
+                }
+                
+                if (question.type !== 'checkbox') {
+                    questionDiv.appendChild(input);
+                }
+                
+                container.appendChild(questionDiv);
+            });
+        }
+    }
+
+    function calculateAreaFromDimensions() {
+        const comprimento = parseFloat(document.getElementById('comprimento').value) || 0;
+        const largura = parseFloat(document.getElementById('largura').value) || 0;
+        
+        if (comprimento > 0 && largura > 0) {
+            const area = comprimento * largura;
+            document.getElementById('areaTotal').value = area.toFixed(2);
+        }
+    }
+
+    function selectMeasurementMethod(method) {
+        document.querySelectorAll('.measurement-method').forEach(el => {
+            el.classList.remove('selected');
+        });
+        
+        if (method === 'manual') {
+            document.querySelector('.measurement-method:first-child').classList.add('selected');
+        } else {
+            document.querySelector('.measurement-method:last-child').classList.add('selected');
+            
+            // Inicia a câmera se ainda não estiver ativa
+            if (!cameraStream) {
+                startCamera();
+            }
+        }
+    }
+
+    function selectCalculationMethod(method) {
+        calculationMethod = method;
+        
+        document.querySelectorAll('.calculation-option').forEach(el => {
+            el.classList.remove('selected');
+        });
+        
+        if (method === 'daily') {
+            document.querySelector('.calculation-option:first-child').classList.add('selected');
+        } else {
+            document.querySelector('.calculation-option:last-child').classList.add('selected');
+        }
+        
+        // Recalcula o orçamento se já estiver na seção de resultados
+        if (document.getElementById('resultSection').classList.contains('show')) {
+            calculateBudget();
+        }
+    }
+
+    async function startCamera() {
+        try {
+            const constraints = {
+                video: {
+                    facingMode: facingMode,
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            };
+            
+            cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+            const video = document.getElementById('camera-view');
+            video.srcObject = cameraStream;
+        } catch (err) {
+            console.error('Erro ao acessar a câmera:', err);
+            showNotification('Não foi possível acessar a câmera. Verifique as permissões do navegador.', 'error');
+        }
+    }
+
+    function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+    }
+
+    function switchCamera() {
+        stopCamera();
+        facingMode = facingMode === 'environment' ? 'user' : 'environment';
+        startCamera();
+    }
+
+    function captureImage() {
+        const video = document.getElementById('camera-view');
+        const canvas = document.getElementById('capture-canvas');
+        
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Simulação de processamento de imagem para estimar medidas
+        // Em uma aplicação real, aqui seria feita a análise da imagem com IA
+        setTimeout(() => {
+            // Valores simulados para demonstração
+            const estimatedLength = (Math.random() * 5 + 5).toFixed(2); // 5-10m
+            const estimatedWidth = (Math.random() * 4 + 4).toFixed(2); // 4-8m
+            const estimatedArea = (estimatedLength * estimatedWidth).toFixed(2);
+            
+            document.getElementById('estimated-length').textContent = estimatedLength;
+            document.getElementById('estimated-width').textContent = estimatedWidth;
+            document.getElementById('estimated-area').textContent = estimatedArea;
+            
+            document.getElementById('measurement-result').style.display = 'block';
+            
+            showNotification('Medidas estimadas com base na imagem capturada!', 'success');
+        }, 1500);
+    }
+
+    function useCameraMeasurements() {
+        const estimatedLength = document.getElementById('estimated-length').textContent;
+        const estimatedWidth = document.getElementById('estimated-width').textContent;
+        const estimatedArea = document.getElementById('estimated-area').textContent;
+        
+        document.getElementById('comprimento').value = estimatedLength;
+        document.getElementById('largura').value = estimatedWidth;
+        document.getElementById('areaTotal').value = estimatedArea;
+        
+        // Volta para a medição manual
+        selectMeasurementMethod('manual');
+        stopCamera();
+        
+        showNotification('Medidas aplicadas ao formulário!', 'success');
+    }
+
+    function checkFormValidity() {
+        const area = document.getElementById('areaTotal').value;
+        const actionButton = document.querySelector('#dimensionsCard .btn-primary');
+        actionButton.disabled = !area || parseFloat(area) <= 0;
+    }
+
+    // Funções de navegação entre as etapas
+    function goBackToService() {
+        document.getElementById('projectScopeCard').style.display = 'none';
+        updateProgress(1);
+        document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goToDimensions() {
+        // Coleta os detalhes do projeto
+        projectDetails = {
+            quartos: parseInt(document.getElementById('quartos').value) || 0,
+            banheiros: parseInt(document.getElementById('banheiros').value) || 0,
+            cozinhas: parseInt(document.getElementById('cozinhas').value) || 0,
+            salas: parseInt(document.getElementById('salas').value) || 0,
+            areasServico: parseInt(document.getElementById('areas-servico').value) || 0,
+            demolicao: document.getElementById('demolicao').checked,
+            observacoes: document.getElementById('observacoes').value
+        };
+        
+        // Coleta respostas das perguntas específicas do serviço
+        if (serviceQuestions[selectedService]) {
+            serviceQuestions[selectedService].forEach(question => {
+                const element = document.getElementById(question.id);
+                if (element) {
+                    if (question.type === 'checkbox') {
+                        projectDetails[question.id] = element.checked;
+                    } else {
+                        projectDetails[question.id] = element.value;
+                    }
+                }
+            });
+        }
+        
+        updateProgress(3);
+        document.getElementById('dimensionsCard').style.display = 'block';
+        document.getElementById('dimensionsCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goBackToDetails() {
+        document.getElementById('dimensionsCard').style.display = 'none';
+        updateProgress(2);
+        document.getElementById('projectScopeCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function proceedToMaterials() {
+        const area = document.getElementById('areaTotal').value;
+        
+        if (!area || parseFloat(area) <= 0) {
+            showNotification('Por favor, insira uma área total válida.', 'error');
+            return;
+        }
+        
+        updateProgress(4);
+        
+        // Adiciona os detalhes de medidas ao objeto projectDetails
+        projectDetails.areaTotal = parseFloat(document.getElementById('areaTotal').value);
+        projectDetails.comprimento = parseFloat(document.getElementById('comprimento').value) || 0;
+        projectDetails.largura = parseFloat(document.getElementById('largura').value) || 0;
+        projectDetails.alturaPeDireito = parseFloat(document.getElementById('alturaPeDireito').value) || 2.8;
+        projectDetails.regiao = document.getElementById('regiao').value;
+        projectDetails.qualidade = document.getElementById('qualidade').value;
+        
+        // Gera a lista de materiais inicial
+        generateMaterialsList();
+        
+        // Exibe a aba de materiais
+        document.getElementById('materialsCard').style.display = 'block';
+        document.getElementById('materialsCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goBackToDimensions() {
+        document.getElementById('materialsCard').style.display = 'none';
+        updateProgress(3);
+        document.getElementById('dimensionsCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function generateMaterialsList() {
+        const regionData = marketData[projectDetails.regiao];
+        const qualityMultiplier = regionData.qualidade[projectDetails.qualidade];
+        
+        finalMaterialList = [];
+        
+        // Usa a lista de materiais específica para cada serviço
+        if (serviceMaterials[selectedService]) {
+            serviceMaterials[selectedService].forEach(category => {
+                category.items.forEach(item => {
+                    // Calcula a quantidade com base na área
+                    const quantity = item.baseQty * projectDetails.areaTotal;
+                    
+                    // Busca o preço do material
+                    let unitPrice = 0;
+                    let materialType = null;
+                    
+                    // Mapeamento para encontrar o tipo de material correto
+                    const materialMapping = {
+                        'Cimento': 'cimento',
+                        'Areia': 'areia',
+                        'Brita': 'brita',
+                        'Aço': 'aco',
+                        'Madeira': 'madeira',
+                        'Bloco': 'bloco',
+                        'Tinta': 'tinta',
+                        'Azulejo': 'azulejo',
+                        'Piso': 'piso',
+                        'Argamassa': 'argamassa',
+                        'Cal': 'cal',
+                        'Fio': 'fio',
+                        'Tubo': 'tubo',
+                        'Impermeabilizante': 'impermeabilizante'
+                    };
+                    
+                    // Encontra o tipo de material correspondente
+                    for (const [key, value] of Object.entries(materialMapping)) {
+                        if (item.name.includes(key)) {
+                            materialType = value;
+                            break;
+                        }
+                    }
+                    
+                    // Se encontrou o tipo de material, busca o preço
+                    if (materialType && regionData[materialType] && regionData[materialType][item.spec]) {
+                        unitPrice = regionData[materialType][item.spec] * qualityMultiplier;
+                    } else {
+                        // Preço padrão para materiais não encontrados
+                        unitPrice = 50 * qualityMultiplier;
+                    }
+                    
+                    const total = quantity * unitPrice;
+                    
+                    finalMaterialList.push({ 
+                        name: item.name, 
+                        spec: item.spec,
+                        quantity: quantity.toFixed(2), 
+                        unitPrice: unitPrice.toFixed(2), 
+                        total: total.toFixed(2),
+                        category: category.name,
+                        key: `${item.name.replace(/\s+/g, '_').toLowerCase()}_${Date.now()}`
+                    });
+                });
+            });
+        }
+        
+        // Adiciona materiais de demolição se necessário
+        if (projectDetails.demolicao) {
+            const demolitionMaterials = [
+                { name: 'Entulho (caçamba)', spec: 'Caçamba 5m³', unit: 'un', baseQty: 0.01 },
+                { name: 'Ferramentas de demolição', spec: 'Conjunto Completo', unit: 'conj', baseQty: 0.1 }
+            ];
+            
+            demolitionMaterials.forEach(item => {
+                const quantity = item.baseQty * projectDetails.areaTotal;
+                const unitPrice = 150 * qualityMultiplier; // Preço padrão para demolição
+                const total = quantity * unitPrice;
+                
+                finalMaterialList.push({ 
+                    name: item.name, 
+                    spec: item.spec,
+                    quantity: quantity.toFixed(2), 
+                    unitPrice: unitPrice.toFixed(2), 
+                    total: total.toFixed(2),
+                    category: 'Demolição',
+                    key: `demolicao_${item.name.replace(/\s+/g, '_').toLowerCase()}`
+                });
+            });
+        }
+        
+        renderMaterialsList();
+    }
+
+    function renderMaterialsList() {
+        const container = document.getElementById('materials-list');
+        container.innerHTML = '';
+        
+        // Agrupa materiais por categoria
+        const groupedMaterials = {};
+        finalMaterialList.forEach(item => {
+            if (!groupedMaterials[item.category]) {
+                groupedMaterials[item.category] = [];
+            }
+            groupedMaterials[item.category].push(item);
+        });
+        
+        // Renderiza os materiais agrupados
+        for (const [category, materials] of Object.entries(groupedMaterials)) {
+            const categoryTitle = document.createElement('h4');
+            categoryTitle.className = 'category-title';
+            categoryTitle.textContent = category;
+            container.appendChild(categoryTitle);
+            
+            materials.forEach(material => {
+                const materialDiv = document.createElement('div');
+                materialDiv.className = 'material-details';
+                
+                materialDiv.innerHTML = `
+                    <div style="flex: 2;">${material.name} - ${material.spec}</div>
+                    <div style="flex: 1;">Quantidade: ${material.quantity}</div>
+                    <div style="flex: 1;">Preço Unit.: R$ ${material.unitPrice}</div>
+                    <div style="flex: 1;">Total: R$ ${material.total}</div>
+                `;
+                
+                // Adiciona botões de controle
+                const controlsDiv = document.createElement('div');
+                controlsDiv.innerHTML = `
+                    <button class="btn btn-sm" onclick="adjustMaterialQuantity('${material.key}', -0.1)"><i class="fas fa-minus"></i></button>
+                    <button class="btn btn-sm" onclick="adjustMaterialQuantity('${material.key}', 0.1)"><i class="fas fa-plus"></i></button>
+                    <button class="btn btn-sm btn-danger" onclick="removeMaterial('${material.key}')"><i class="fas fa-trash"></i></button>
+                `;
+                materialDiv.appendChild(controlsDiv);
+                
+                container.appendChild(materialDiv);
+            });
+        }
+    }
+
+    function adjustMaterialQuantity(materialKey, adjustment) {
+        const material = finalMaterialList.find(item => item.key === materialKey);
+        if (material) {
+            const currentQuantity = parseFloat(material.quantity);
+            const newQuantity = Math.max(0.1, currentQuantity + adjustment);
+            const unitPrice = parseFloat(material.unitPrice);
+            
+            material.quantity = newQuantity.toFixed(2);
+            material.total = (newQuantity * unitPrice).toFixed(2);
+            
+            renderMaterialsList();
+        }
+    }
+
+    function removeMaterial(materialKey) {
+        finalMaterialList = finalMaterialList.filter(item => item.key !== materialKey);
+        renderMaterialsList();
+    }
+
+    function addCustomMaterial() {
+        const name = document.getElementById('custom-material-name').value;
+        const spec = document.getElementById('custom-material-spec').value;
+        const quantity = parseFloat(document.getElementById('custom-material-quantity').value) || 0;
+        const unit = document.getElementById('custom-material-unit').value;
+        const price = parseFloat(document.getElementById('custom-material-price').value) || 0;
+        
+        if (!name || quantity <= 0 || !unit || price <= 0) {
+            showNotification('Por favor, preencha todos os campos corretamente.', 'error');
+            return;
+        }
+        
+        const customMaterial = {
+            name: `${name} (${unit})`,
+            spec: spec || 'Padrão',
+            quantity: quantity.toFixed(2),
+            unitPrice: price.toFixed(2),
+            total: (quantity * price).toFixed(2),
+            category: 'personalizado',
+            key: `custom_${Date.now()}`
+        };
+        
+        finalMaterialList.push(customMaterial);
+        renderMaterialsList();
+        
+        // Limpa o formulário
+        document.getElementById('custom-material-name').value = '';
+        document.getElementById('custom-material-spec').value = '';
+        document.getElementById('custom-material-quantity').value = '';
+        document.getElementById('custom-material-unit').value = '';
+        document.getElementById('custom-material-price').value = '';
+        
+        showNotification('Material adicionado com sucesso!', 'success');
+    }
+
+    function calculateBudget() {
+        const actionButton = document.querySelector('#materialsCard .btn-primary');
+        actionButton.classList.add('loading');
+
+        const regionData = marketData[projectDetails.regiao];
+        const qualityMultiplier = regionData.qualidade[projectDetails.qualidade];
+        
+        let totalMaterialCost = 0, totalDays = 0;
+        
+        // Calcula o custo total dos materiais
+        finalMaterialList.forEach(item => {
+            totalMaterialCost += parseFloat(item.total);
+        });
+        
+        // Calcula ambos os métodos de custo da mão de obra
+        const area = projectDetails.areaTotal;
+        const dailyResult = calculateLaborCost(selectedService, area, regionData, qualityMultiplier, 'daily');
+        const fixedResult = calculateLaborCost(selectedService, area, regionData, qualityMultiplier, 'fixed');
+        
+        dailyLaborCost = dailyResult.laborCost;
+        fixedLaborCost = fixedResult.laborCost;
+        totalDays = dailyResult.days;
+        
+        // Determina qual método usar para o valor final
+        const finalLaborCost = calculationMethod === 'daily' ? dailyLaborCost : fixedLaborCost;
+        const finalValue = totalMaterialCost + finalLaborCost;
+        
+        updateUI(finalValue, totalMaterialCost, finalLaborCost, totalDays);
+        updateCostComparison(totalMaterialCost, dailyLaborCost, fixedLaborCost);
+        
+        updateProgress(5);
+        document.getElementById('resultSection').classList.add('show');
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        actionButton.classList.remove('loading');
+        showNotification('Orçamento gerado com sucesso!', 'success');
+    }
+
+    function calculateLaborCost(service, area, regionData, qualityMultiplier = 1, method = 'daily') {
+        let laborCost = 0;
+        let days = 0;
+        
+        if (method === 'daily') {
+            // Cálculo por diária
+            const professionals = laborProfessionals[service] || [];
+            const daysOfWork = Math.ceil((timeCoefficients[service] || 1) * area / 8); // 8 horas de trabalho por dia
+            
+            professionals.forEach(professional => {
+                laborCost += professional.dailyRate * professional.quantity * daysOfWork * qualityMultiplier;
+            });
+            
+            days = daysOfWork;
+        } else {
+            // Cálculo por valor fechado
+            // Calcula o custo dos materiais para usar como base
+            let materialCost = 0;
+            finalMaterialList.forEach(item => {
+                materialCost += parseFloat(item.total);
+            });
+            
+            laborCost = materialCost * (fixedPriceMultipliers[service] || 1.5);
+            
+            // Estimativa de dias para valor fechado (geralmente mais rápida)
+            days = Math.ceil((timeCoefficients[service] || 1) * area / 10); // 10m² por dia
+        }
+        
+        return { laborCost, days };
+    }
+
+    function updateCostComparison(materialCost, dailyCost, fixedCost) {
+        const tbody = document.getElementById('comparison-table-body');
+        tbody.innerHTML = '';
+        
+        const dailyTotal = materialCost + dailyCost;
+        const fixedTotal = materialCost + fixedCost;
+        
+        // Determina qual é mais barato
+        const cheaperMethod = dailyTotal < fixedTotal ? 'daily' : 'fixed';
+        const cheaperCost = Math.min(dailyTotal, fixedTotal);
+        const moreExpensiveCost = Math.max(dailyTotal, fixedTotal);
+        const savings = moreExpensiveCost - cheaperCost;
+        const savingsPercent = ((savings / moreExpensiveCost) * 100).toFixed(1);
+        
+        // Linha para cálculo por dia
+        const dailyRow = document.createElement('tr');
+        dailyRow.className = cheaperMethod === 'daily' ? 'cheaper' : 'more-expensive';
+        dailyRow.innerHTML = `
+            <td><i class="fas fa-calendar-day"></i> Cálculo por Dia</td>
+            <td>R$ ${dailyCost.toFixed(2)}</td>
+            <td>R$ ${dailyTotal.toFixed(2)}</td>
+            <td>${cheaperMethod === 'daily' ? '-' : `R$ ${savings.toFixed(2)} (${savingsPercent}%)`}</td>
+            <td>${cheaperMethod === 'daily' ? '<strong style="color: var(--success);">Recomendado</strong>' : ''}</td>
+        `;
+        tbody.appendChild(dailyRow);
+        
+        // Linha para valor fechado
+        const fixedRow = document.createElement('tr');
+        fixedRow.className = cheaperMethod === 'fixed' ? 'cheaper' : 'more-expensive';
+        fixedRow.innerHTML = `
+            <td><i class="fas fa-file-invoice-dollar"></i> Valor Fechado</td>
+            <td>R$ ${fixedCost.toFixed(2)}</td>
+            <td>R$ ${fixedTotal.toFixed(2)}</td>
+            <td>${cheaperMethod === 'fixed' ? '-' : `R$ ${savings.toFixed(2)} (${savingsPercent}%)`}</td>
+            <td>${cheaperMethod === 'fixed' ? '<strong style="color: var(--success);">Recomendado</strong>' : ''}</td>
+        `;
+        tbody.appendChild(fixedRow);
+    }
+
+    function updateUI(total, material, labor, days) {
+        document.getElementById('totalOrcamento').textContent = total.toFixed(2);
+        document.getElementById('totalMateriais').textContent = material.toFixed(2);
+        document.getElementById('totalMaoDeObra').textContent = labor.toFixed(2);
+        document.getElementById('tempoEstimado').textContent = days;
+        
+        const tbody = document.querySelector('#materialsTable tbody');
+        tbody.innerHTML = '';
+        finalMaterialList.forEach(item => {
+            const row = `<tr><td>${item.name}</td><td>${item.spec}</td><td>${item.quantity}</td><td>R$ ${item.unitPrice}</td><td>R$ ${item.total}</td></tr>`;
+            tbody.innerHTML += row;
+        });
+        
+        // Atualiza a tabela de mão de obra
+        updateLaborTable();
+    }
+    
+    function updateLaborTable() {
+        const tbody = document.getElementById('labor-table-body');
+        tbody.innerHTML = '';
+        
+        const regionData = marketData[projectDetails.regiao];
+        const qualityMultiplier = regionData.qualidade[projectDetails.qualidade];
+        const area = projectDetails.areaTotal;
+        
+        const professionals = laborProfessionals[selectedService] || [];
+        const daysOfWork = Math.ceil((timeCoefficients[selectedService] || 1) * area / 8); // 8 horas de trabalho por dia
+        
+        professionals.forEach(professional => {
+            const subtotal = professional.dailyRate * professional.quantity * daysOfWork * qualityMultiplier;
+            const row = `
+                <tr>
+                    <td>${selectedService.replace('-', ' ').toUpperCase()}</td>
+                    <td>${professional.name}</td>
+                    <td>${professional.quantity} × ${daysOfWork} dias</td>
+                    <td>R$ ${(professional.dailyRate * qualityMultiplier).toFixed(2)}</td>
+                    <td>R$ ${subtotal.toFixed(2)}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+    
+    function calculateROI() {
+        const valorAntes = parseFloat(document.getElementById('valor-imovel-antes').value) || 0;
+        const valorDepois = parseFloat(document.getElementById('valor-imovel-depois').value) || 0;
+        const totalOrcamento = parseFloat(document.getElementById('totalOrcamento').textContent) || 0;
+        
+        if (valorAntes <= 0 || valorDepois <= 0 || totalOrcamento <= 0) {
+            showNotification('Por favor, preencha todos os campos corretamente.', 'error');
+            return;
+        }
+        
+        const valorizacao = valorDepois - valorAntes;
+        const roiPercentual = ((valorizacao / totalOrcamento) * 100).toFixed(2);
+        const tempoRetorno = (totalOrcamento / (valorizacao / 12)).toFixed(1); // Em anos
+        
+        document.getElementById('roi-investimento').textContent = totalOrcamento.toFixed(2);
+        document.getElementById('roi-valorizacao').textContent = valorizacao.toFixed(2);
+        document.getElementById('roi-percentual').textContent = roiPercentual + '%';
+        document.getElementById('roi-tempo').textContent = tempoRetorno;
+        
+        document.getElementById('roi-result').style.display = 'block';
+    }
+    
+    function saveBudget() {
+        const budgetName = document.getElementById('budget-name').value || `Orçamento ${new Date().toLocaleDateString()}`;
+        const clientEmail = document.getElementById('client-email').value;
+        
+        const budget = {
+            id: Date.now(),
+            name: budgetName,
+            date: new Date().toISOString(),
+            service: selectedService,
+            details: projectDetails,
+            materials: finalMaterialList,
+            total: document.getElementById('totalOrcamento').textContent,
+            clientEmail: clientEmail,
+            calculationMethod: calculationMethod
+        };
+        
+        budgetHistory.push(budget);
+        localStorage.setItem('budgetHistory', JSON.stringify(budgetHistory));
+        
+        loadBudgetHistory();
+        showNotification('Orçamento salvo com sucesso!', 'success');
+        
+        // Limpa o formulário
+        document.getElementById('budget-name').value = '';
+        document.getElementById('client-email').value = '';
+    }
+    
+    function loadBudgetHistory() {
+        const container = document.getElementById('budget-history');
+        container.innerHTML = '';
+        
+        if (budgetHistory.length === 0) {
+            container.innerHTML = '<p>Nenhum orçamento salvo ainda.</p>';
+            return;
+        }
+        
+        // Ordena por data (mais recente primeiro)
+        const sortedHistory = [...budgetHistory].sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        sortedHistory.forEach(budget => {
+            const date = new Date(budget.date);
+            const formattedDate = date.toLocaleDateString();
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <div class="history-item-date">${formattedDate}</div>
+                <div class="history-item-title">${budget.name}</div>
+                <div class="history-item-value">R$ ${budget.total}</div>
+            `;
+            
+            historyItem.addEventListener('click', () => loadBudget(budget.id));
+            container.appendChild(historyItem);
+        });
+    }
+    
+    function loadBudget(budgetId) {
+        const budget = budgetHistory.find(b => b.id === budgetId);
+        if (!budget) return;
+        
+        // Carrega os dados do orçamento
+        selectedService = budget.service;
+        projectDetails = budget.details;
+        finalMaterialList = budget.materials;
+        calculationMethod = budget.calculationMethod || 'daily';
+        
+        // Atualiza a UI
+        document.querySelectorAll('.service-card').forEach(card => {
+            card.classList.remove('selected');
+            if (card.dataset.service === selectedService) {
+                card.classList.add('selected');
+            }
+        });
+        
+        // Preenche os formulários
+        document.getElementById('quartos').value = projectDetails.quartos;
+        document.getElementById('banheiros').value = projectDetails.banheiros;
+        document.getElementById('cozinhas').value = projectDetails.cozinhas;
+        document.getElementById('salas').value = projectDetails.salas;
+        document.getElementById('areas-servico').value = projectDetails.areasServico;
+        document.getElementById('demolicao').checked = projectDetails.demolicao;
+        document.getElementById('areaTotal').value = projectDetails.areaTotal;
+        document.getElementById('comprimento').value = projectDetails.comprimento;
+        document.getElementById('largura').value = projectDetails.largura;
+        document.getElementById('alturaPeDireito').value = projectDetails.alturaPeDireito;
+        document.getElementById('regiao').value = projectDetails.regiao;
+        document.getElementById('qualidade').value = projectDetails.qualidade;
+        document.getElementById('observacoes').value = projectDetails.observacoes;
+        
+        // Carrega as perguntas específicas do serviço
+        loadServiceQuestions(selectedService);
+        if (serviceQuestions[selectedService]) {
+            serviceQuestions[selectedService].forEach(question => {
+                const element = document.getElementById(question.id);
+                if (element) {
+                    if (question.type === 'checkbox') {
+                        element.checked = projectDetails[question.id];
+                    } else {
+                        element.value = projectDetails[question.id];
+                    }
+                }
+            });
+        }
+        
+        // Exibe as seções apropriadas
+        document.getElementById('projectScopeCard').style.display = 'block';
+        document.getElementById('dimensionsCard').style.display = 'block';
+        document.getElementById('materialsCard').style.display = 'block';
+        document.getElementById('resultSection').classList.add('show');
+        
+        // Renderiza a lista de materiais
+        renderMaterialsList();
+        
+        // Seleciona o método de cálculo correto
+        selectCalculationMethod(calculationMethod);
+        
+        // Calcula e exibe o orçamento
+        calculateBudget();
+        
+        // Atualiza a barra de progresso
+        updateProgress(5);
+        
+        // Rola para o resultado
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        
+        showNotification('Orçamento carregado com sucesso!', 'success');
+    }
+    
+    function openContractModal() {
+        // Coleta os dados do formulário de contrato
+        const dataInicio = document.getElementById('data-inicio').value;
+        const dataFim = document.getElementById('data-fim').value;
+        const tempoAtraso = document.getElementById('tempo-atraso').value;
+        const multaAtraso = document.getElementById('multa-atraso').value;
+        const nomeContratado = document.getElementById('nome-contratado').value;
+        const cpfContratado = document.getElementById('cpf-contratado').value;
+        const nomeContratante = document.getElementById('nome-contratante').value;
+        const cpfContratante = document.getElementById('cpf-contratante').value;
+        const enderecoObra = document.getElementById('endereco-obra').value;
+        
+        // Valida se os campos obrigatórios foram preenchidos
+        if (!dataInicio || !dataFim || !nomeContratado || !cpfContratado || !nomeContratante || !cpfContratante) {
+            showNotification('Por favor, preencha todos os campos obrigatórios do contrato.', 'error');
+            return;
+        }
+        
+        // Formata as datas
+        const dataInicioFormatada = new Date(dataInicio).toLocaleDateString('pt-BR');
+        const dataFimFormatada = new Date(dataFim).toLocaleDateString('pt-BR');
+        
+        // Determina o texto do método de cálculo
+        const metodoCalculoTexto = calculationMethod === 'daily' ? 
+            'cálculo baseado em diárias de trabalho' : 
+            'valor fechado para a obra';
+        
+        const contractHTML = `
+            <h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE CONSTRUÇÃO CIVIL</h2>
+            <p><strong>CONTRATANTE:</strong> ${nomeContratante}, portador(a) do CPF/CNPJ ${cpfContratante}.</p>
+            <p><strong>CONTRATADO:</strong> ${nomeContratado}, portador(a) do CPF/CNPJ ${cpfContratado}.</p>
+            <p>As partes acima qualificadas têm, entre si, justo e acordado o presente Contrato de Prestação de Serviços, que se regerá pelas cláusulas seguintes.</p>
+            
+            <h3>CLÁUSULA PRIMEIRA - DO OBJETO E ESCOPO</h3>
+            <p>O CONTRATADO se obriga a realizar os serviços de <strong>${selectedService.replace('-', ' ').toUpperCase()}</strong> no imóvel localizado em ${enderecoObra || '[Endereço da Obra]'}, conforme detalhado:</p>
+            <ul>
+                <li>Área Total da Obra: ${projectDetails.areaTotal} m²</li>
+                <li>Comprimento: ${projectDetails.comprimento} m</li>
+                <li>Largura: ${projectDetails.largura} m</li>
+                <li>Altura Pé-Direito: ${projectDetails.alturaPeDireito} m</li>
+                <li>Quartos: ${projectDetails.quartos}</li>
+                <li>Banheiros: ${projectDetails.banheiros}</li>
+                <li>Cozinhas: ${projectDetails.cozinhas}</li>
+                <li>Salas: ${projectDetails.salas}</li>
+                <li>Áreas de Serviço: ${projectDetails.areasServico}</li>
+                <li>Serviços de Demolição: ${projectDetails.demolicao ? 'Sim' : 'Não'}</li>
+                <li>Qualidade dos Materiais: ${projectDetails.qualidade}</li>
+                <li>Método de Cálculo: ${metodoCalculoTexto}</li>
+            </ul>
+            
+            ${projectDetails.observacoes ? `<p><strong>Observações Adicionais:</strong> ${projectDetails.observacoes}</p>` : ''}
+            
+            <h3>CLÁUSULA SEGUNDA - DO PRAZO E PENALIDADES</h3>
+            <p>O prazo de execução do serviço é de <strong>${document.getElementById('tempoEstimado').textContent} dias</strong>, com início previsto para <strong>${dataInicioFormatada}</strong> e término para <strong>${dataFimFormatada}</strong>. O atraso na entrega da obra, por culpa do CONTRATADO, sujeitá-lo-á à multa de <strong>${multaAtraso}%</strong> sobre o valor remanescente do contrato por dia de atraso, após o período de tolerância de <strong>${tempoAtraso} dias</strong>, até o limite de 10% (dez por cento), conforme Art. 927 do Código Civil.</p>
+            
+            <h3>CLÁUSULA TERCEIRA - DO VALOR E FORMA DE PAGAMENTO</h3>
+            <p>O valor total ajustado para a prestação dos serviços é de <strong>R$ ${document.getElementById('totalOrcamento').textContent}</strong>, sendo <strong>R$ ${document.getElementById('totalMateriais').textContent}</strong> referentes a materiais e <strong>R$ ${document.getElementById('totalMaoDeObra').textContent}</strong> referentes à mão de obra, calculado mediante ${metodoCalculoTexto}. O pagamento será efetuado da seguinte forma: [Definir as parcelas, ex: 40% no início, 40% na metade e 20% upon final entrega].</p>
+            
+            <h3>CLÁUSULA QUARTA - DOS MATERIAIS</h3>
+            <p>O CONTRATADO será responsável por fornecer todos os materiais necessários para a execução dos serviços, cuja relação detalhada e custos constam no <strong>Anexo I</strong> deste contrato.</p>
+            
+            <h3>ANEXO I - RELAÇÃO DE MATERIAIS E CUSTOS</h3>
+            <table class="table">
+                <thead><tr><th>Material</th><th>Especificação</th><th>Quantidade Estimada</th><th>Preço Unitário</th><th>Custo Total</th></tr></thead>
+                <tbody>
+                    ${finalMaterialList.map(item => `<tr><td>${item.name}</td><td>${item.spec}</td><td>${item.quantity}</td><td>R$ ${item.unitPrice}</td><td>R$ ${item.total}</td></tr>`).join('')}
+                </tbody>
+            </table>
+            
+            <h3>ANEXO II - DETALHES DA MÃO DE OBRA</h3>
+            <table class="table">
+                <thead><tr><th>Serviço</th><th>Profissional</th><th>Quantidade</th><th>Valor Unitário</th><th>Subtotal</th></tr></thead>
+                <tbody id="contract-labor-table">
+                    <!-- Será preenchido dinamicamente -->
+                </tbody>
+            </table>
+            
+            <h3>CLÁUSULA QUINTA - DA GARANTIA</h3>
+            <p>O CONTRATADO oferece garantia de <strong>5 (cinco) anos</strong> para os serviços executados, por defeitos que apresentem neste período, em conformidade com o Art. 618 do Código Civil e as normas da ABNT.</p>
+            
+            <h3>CLÁUSULA SEXTA - DO FORO</h3>
+            <p>Para dirimir quaisquer dúvidas ou controvérsias oriundas do presente contrato, as partes elegem o Foro da Comarca de [Sua Cidade/Estado].</p>
+            
+            <p>E, por estarem assim justos e contratados, assinam o presente instrumento em duas vias de igual teor.</p>
+            
+            <div class="signature-field">
+                <div class="signature-box"><p>Contratante</p><br><br></div>
+                <div class="signature-box"><p>Contratado</p><br><br></div>
+            </div>
+            <p style="text-align: center; margin-top: 2rem; font-size: 0.8rem; color: var(--text-light);"><strong>AVISO LEGAL:</strong> Este é um modelo de contrato e não substitui a consultoria jurídica. Adapte-o conforme suas necessidades e consulte um advogado para validação.</p>
+        `;
+        document.getElementById('contractContent').innerHTML = contractHTML;
+        
+        // Preenche a tabela de mão de obra no contrato
+        const contractLaborTable = document.getElementById('contract-labor-table');
+        contractLaborTable.innerHTML = document.getElementById('labor-table-body').innerHTML;
+        
+        document.getElementById('contractModal').style.display = 'block';
+    }
+    
+    function closeContract() { 
+        document.getElementById('contractModal').style.display = 'none'; 
+    }
+    
+    function showNotification(message, type) { 
+        const notification = document.getElementById('notification'); 
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-exclamation-triangle'); 
+        notification.innerHTML = `<i class="fas ${icon}"></i> ${message}`; 
+        notification.className = `notification ${type} show`; 
+        setTimeout(() => notification.classList.remove('show'), 4000); 
+    }
+</script>
+</body>
+</html>
